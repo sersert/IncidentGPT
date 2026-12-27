@@ -9,7 +9,7 @@ function parseGuide(markdown: string): Guide {
   const [intro, ...parts] = markdown
     .replace(/\r\n/g, "\n")
     .trim()
-    .split(/^## (.+?) <!-- ([\w-]+) -->$/m);
+    .split(/^## (.+?)[ \n]<!-- ([\w-]+) -->$/m);
   const [title, ...description] = intro.replace(/^# /, "").split("\n");
   const sections: Section[] = [];
   for (let i = 0; i < parts.length; i += 3) {
@@ -39,8 +39,9 @@ export function getGuide(language: Language, page: PageId) {
 }
 
 export function guideLink(href: string, language: Language) {
-  const page = routes.find((item) => href === `${item.path}.md`);
-  if (page) return buildRoute(language, page.path);
+  const [file, section] = href.split("#", 2);
+  const page = routes.find((item) => file === `${item.path}.md`);
+  if (page) return buildRoute(language, page.path, section);
   if (href.startsWith("../../../docs/"))
     return href.replace("../../../", `${repo}/blob/main/`);
   return href;

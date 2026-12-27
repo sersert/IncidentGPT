@@ -11,7 +11,7 @@ test("section URLs work after reload and in a new tab", async ({ page }) => {
   ) {
     await page
       .getByRole("navigation", { name: "На этой странице" })
-      .getByRole("link", { name: "Runbooks", exact: true })
+      .getByRole("link", { name: "Ссылки на инструкции", exact: true })
       .click();
     await expect(page).toHaveURL(/#\/ru\/configuration\?s=runbooks$/);
   }
@@ -19,7 +19,9 @@ test("section URLs work after reload and in a new tab", async ({ page }) => {
   await page.reload();
   await expect(page).toHaveURL(url);
   const heading = page.getByRole("heading", {
-    name: url.includes("runbooks") ? "Runbooks" : "Генератор Helm values",
+    name: url.includes("runbooks")
+      ? "Ссылки на инструкции"
+      : "Генератор Helm values",
     exact: true,
   });
   await expect(heading).toBeInViewport();
@@ -27,7 +29,9 @@ test("section URLs work after reload and in a new tab", async ({ page }) => {
   await tab.goto(url);
   await expect(
     tab.getByRole("heading", {
-      name: url.includes("runbooks") ? "Runbooks" : "Генератор Helm values",
+      name: url.includes("runbooks")
+        ? "Ссылки на инструкции"
+        : "Генератор Helm values",
       exact: true,
     }),
   ).toBeInViewport();
@@ -69,7 +73,9 @@ test("a search result opens the matching step and survives translation", async (
   if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
   const search = page.getByRole("searchbox");
   await search.fill("OOMKilled");
-  await expect(page.locator(".search-results a:visible")).toHaveCount(1);
+  const results = page.locator(".search-results a:visible");
+  await expect(results).toHaveCount(2);
+  await expect(results.last()).toContainText("KubePodCrashLooping");
   await search.press("Enter");
   await expect(page).toHaveURL(/#\/en\/web-ui\?s=alerts-vs-incidents$/);
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -97,4 +103,34 @@ test("the local guide links to Helm without leaving the chosen language", async 
     await expect(page.locator("#secrets h2")).toBeInViewport();
     await expect(page.locator(".compact-contents")).not.toHaveAttribute("open");
   }
+});
+
+test("enricher links open the requested runbook and allow switching languages", async ({
+  page,
+}) => {
+  await page.goto("./#/en/runbooks/kubedeploymentreplicasmismatch");
+  const step = page.locator("#kubedeploymentreplicasmismatch h2");
+  await expect(step).toHaveText("KubeDeploymentReplicasMismatch");
+  await expect(step).toBeInViewport();
+  await page.getByRole("button", { name: "RU", exact: true }).click();
+  await expect(page).toHaveURL(
+    /#\/ru\/runbooks\?s=kubedeploymentreplicasmismatch$/,
+  );
+  await expect(step).toBeInViewport();
+  await page.locator("#kubedeploymentreplicasmismatch a").click();
+  await expect(page.locator("#kubepodcrashlooping h2")).toBeInViewport();
+
+  await page.goto("./#/ru/runbooks/unknownalert");
+  await expect(page.locator("h1")).toHaveText("Инструкции по алертам");
+  await expect(page.locator("h1")).toBeInViewport();
+});
+
+test("open the restart runbook from the interactive example", async ({
+  page,
+}) => {
+  await page.goto("./#/en");
+  await page.getByRole("tab", { name: "Runbooks" }).click();
+  await page.locator(".preview-footer").click();
+  await expect(page).toHaveURL(/#\/en\/runbooks\?s=kubepodcrashlooping$/);
+  await expect(page.locator("#kubepodcrashlooping h2")).toBeInViewport();
 });

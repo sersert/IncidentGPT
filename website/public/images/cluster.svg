@@ -1,5 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 380" fill="none">
   <title>IncidentGPT</title>
+  <style>
+    .pulse { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes transfer {
+        0% { stroke-dashoffset: 16; opacity: 0; }
+        18%, 78% { opacity: 1; }
+        100% { stroke-dashoffset: -100; opacity: 0; }
+      }
+      .pulse {
+        stroke-width: 6;
+        stroke-dasharray: 15 120;
+        stroke-linecap: round;
+        animation: transfer 1.55s ease-in-out both;
+      }
+    }
+  </style>
   <defs>
     <pattern id="grid" width="56" height="32" patternUnits="userSpaceOnUse">
       <path d="M0 0 56 32M0 32 56 0" stroke="#89a9ed" stroke-width=".8"/>
@@ -52,14 +68,22 @@
     <path d="m402 49-52 30v45M183 194l-78-45v-26"/>
   </g>
   <g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="m80 186 68 39q10 6 20 0l74-42" stroke="#f59c59"/>
-    <path d="m173 91 84 48v53" stroke="#7498fc"/>
-    <path d="m176 300 85-49v-36" stroke="#17afac"/>
-    <path d="m369 194 122-70m-133 104 57 33q10 6 20 0l42-24q10-6 20 0l34 20" stroke="#648ffc"/>
+    <path id="alert" pathLength="100" d="m80 186 68 39q10 6 20 0l74-42" stroke="#f59c59"/>
+    <path id="kubernetes" pathLength="100" d="m173 91 84 48v53" stroke="#7498fc"/>
+    <path id="logs" pathLength="100" d="m176 300 85-49v-36" stroke="#17afac"/>
+    <path id="web" pathLength="100" d="m369 194 122-70" stroke="#648ffc"/>
+    <path id="telegram" pathLength="100" d="m358 228 57 33q10 6 20 0l42-24q10-6 20 0l34 20" stroke="#648ffc"/>
   </g>
   <use href="#point" x="412" y="169"/>
   <use href="#point" x="226" y="121"/>
   <use href="#point" x="427" y="264"/>
+  <g>
+    <use href="#alert" class="pulse"/>
+    <use href="#kubernetes" class="pulse" style="animation-delay:.45s"/>
+    <use href="#logs" class="pulse" style="animation-delay:.8s"/>
+    <use href="#telegram" class="pulse" style="animation-delay:2.05s"/>
+    <use href="#web" class="pulse" style="animation-delay:2.6s"/>
+  </g>
   <use href="#pin" x="98" y="113"/><use href="#pin" x="320" y="48"/>
   <use href="#pin" x="362" y="320"/><use href="#pin" x="557" y="193"/>
   <g transform="translate(310 218)" filter="url(#shadow)">

@@ -18,6 +18,8 @@ In this example, the container restarted, only one of three replicas was ready a
 
 Check the pod’s last termination reason. If it says `OOMKilled`, compare memory usage with the container limit just before the restart. A restart alone cannot tell you whether the process leaked memory.
 
+Follow the [restart checks](runbooks.md#kubepodcrashlooping) to distinguish a memory limit from a probe failure.
+
 ## Hand off the investigation <!-- screens -->
 
 | View | What to do |

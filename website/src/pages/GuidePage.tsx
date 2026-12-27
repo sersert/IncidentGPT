@@ -1,4 +1,4 @@
-import { isValidElement } from "react";
+import { Fragment, isValidElement } from "react";
 import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { CodeBlock } from "../components/CodeBlock";
@@ -52,7 +52,18 @@ export function GuidePage({
     <article className="doc-page">
       {guide.sections.map(({ id, label, body }) => (
         <section id={id} key={id}>
-          <h2>{label}</h2>
+          <h2>
+            {label.split(/(?<=[a-z])(?=[A-Z])/).map((part, index) =>
+              index === 0 ? (
+                part
+              ) : (
+                <Fragment key={index}>
+                  <wbr />
+                  {part}
+                </Fragment>
+              ),
+            )}
+          </h2>
           <Markdown remarkPlugins={[remarkGfm]} components={components}>
             {body}
           </Markdown>

@@ -9,6 +9,8 @@ export type PageId =
   | "webUi"
   | "logs"
   | "examples"
+  | "cookbook"
+  | "runbooks"
   | "troubleshooting"
   | "limitations";
 
@@ -22,7 +24,9 @@ export const routes: Route[] = [
   { id: "quickstart", path: "quickstart" },
   { id: "installation", path: "installation" },
   { id: "examples", path: "examples" },
+  { id: "cookbook", path: "cookbook" },
   { id: "webUi", path: "web-ui" },
+  { id: "runbooks", path: "runbooks" },
   { id: "logs", path: "logs" },
   { id: "troubleshooting", path: "troubleshooting" },
   { id: "architecture", path: "architecture" },
@@ -31,8 +35,11 @@ export const routes: Route[] = [
 ];
 
 export const groups = [
-  { id: "start", pages: ["quickstart", "installation", "examples"] },
-  { id: "operate", pages: ["webUi", "logs", "troubleshooting"] },
+  {
+    id: "start",
+    pages: ["quickstart", "installation", "examples", "cookbook"],
+  },
+  { id: "operate", pages: ["webUi", "runbooks", "logs", "troubleshooting"] },
   { id: "reference", pages: ["architecture", "configuration", "limitations"] },
 ] as const;
 
@@ -58,6 +65,10 @@ export function parseRouteHash(hash: string, fallbackLanguage: Language) {
     first === "ru" || first === "en" ? first : fallbackLanguage;
   const path = first === "ru" || first === "en" ? rest.join("/") : route;
   const section = new URLSearchParams(query).get("s") ?? "";
+  // The enricher appends /<lowercase alertname> to RUNBOOK_BASE_URL.
+  const runbook = /^runbooks\/([a-z0-9_:-]+)$/i.exec(path);
+  if (runbook)
+    return { language, path: "runbooks", section: runbook[1].toLowerCase() };
   // Preserve links shared before the walkthroughs were split into tasks.
   if (path === "installation" && section === "alertmanager")
     return { language, path: "examples", section };

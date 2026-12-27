@@ -1,7 +1,8 @@
 import { ConfigGenerator } from "../components/ConfigGenerator";
 import { CodeBlock } from "../components/CodeBlock";
 import { Callout } from "../components/Callout";
-import type { EnvText, Translation } from "../i18n/types";
+import type { EnvText, Language, Translation } from "../i18n/types";
+import { buildRoute } from "../data/navigation";
 import {
   aiWorkerEnv,
   backendEnv,
@@ -9,7 +10,7 @@ import {
   prometheusExamples,
 } from "../data/configuration";
 
-type PageProps = { t: Translation };
+type PageProps = { t: Translation; language: Language };
 
 type EnvRow = { name: string; defaultValue: string; example: string };
 
@@ -68,7 +69,7 @@ function EnvTable({
   );
 }
 
-export function ConfigurationPage({ t }: PageProps) {
+export function ConfigurationPage({ t, language }: PageProps) {
   const page = t.configuration;
   return (
     <article className="doc-page">
@@ -129,13 +130,22 @@ export function ConfigurationPage({ t }: PageProps) {
         <h2>{page.headings.runbooks}</h2>
         <p>{page.runbooksIntro}</p>
         <CodeBlock
-          code={
-            "# KubePodCrashLooping\n\n## Impact\n\n## Immediate checks\n\n## Common causes\n\n## Commands\n\n## Escalation\n\n## Recovery verification"
-          }
-          language="markdown"
+          code={`incidentgpt-enricher:
+  env:
+    runbookBaseUrl: "https://sersert.github.io/IncidentGPT/${buildRoute(language, "runbooks")}"`}
+          language="yaml"
           copyLabel={t.common.copy}
           copiedLabel={t.common.copied}
         />
+        <p>
+          <a href={buildRoute(language, "cookbook", "links")}>
+            {t.navigation.cookbook}
+          </a>
+          {" · "}
+          <a href={buildRoute(language, "runbooks", "kubepodcrashlooping")}>
+            KubePodCrashLooping
+          </a>
+        </p>
       </section>
       <section id="upgrade-0-2-0">
         <h2>{page.headings.upgrade}</h2>

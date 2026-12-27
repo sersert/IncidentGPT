@@ -11,7 +11,9 @@ export const en = {
     quickstart: "Local preview",
     installation: "Helm installation",
     examples: "Test alerts",
+    cookbook: "Helm cookbook",
     webUi: "Incident review",
+    runbooks: "Alert runbooks",
     logs: "Log excerpts",
     troubleshooting: "Troubleshooting",
     architecture: "Architecture",
@@ -302,7 +304,7 @@ export const en = {
     promqlIntro:
       "Use {{ .Namespace }} or {{ .Pod }} in the query template to limit results to the relevant namespace or pod.",
     runbooksIntro:
-      "RUNBOOK_BASE_URL is trimmed on the right and the lowercase alertname is appended. KubePodCrashLooping becomes https://runbooks.example.com/alerts/kubepodcrashlooping.",
+      "The enricher adds the lowercase alert name to RUNBOOK_BASE_URL. If the rule already sets runbook_url, the enricher keeps it.",
     metricLabels: {
       unit: "Unit",
       trend: "Trend",

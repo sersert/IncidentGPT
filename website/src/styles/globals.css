@@ -578,7 +578,12 @@ section {
   color: var(--success);
   flex-shrink: 0;
 }
+.preview-footer:hover {
+  color: var(--ai);
+  text-decoration: underline;
+}
 .preview-footer {
+  text-decoration: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -635,6 +640,12 @@ section {
 .toc {
   border-left: 1px solid var(--border);
   padding-left: 8px;
+}
+.toc a,
+.compact-contents a,
+.doc-page h2,
+.search-results a {
+  overflow-wrap: anywhere;
 }
 .toc a {
   font-size: 13px;

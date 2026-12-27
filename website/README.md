@@ -17,6 +17,8 @@ Use an isolated Kubernetes cluster.
 
 The section URL is `#/en/installation?s=images`. Links to sibling guides such as `[Test alerts](examples.md)` stay in the selected language. Reference files under the repository’s `docs/` directory with `../../../docs/`. Use `../../public/images/` for screenshots. The site and GitHub render the same sources.
 
+For a runbook, use the exact alert name as the heading. Put the lowercase ID comment on the next line so GitHub generates an anchor without a trailing hyphen. The enricher builds URLs such as `#/en/runbooks/kubepodcrashlooping`. Keep the short versions in [the English ConfigMap](../docs/examples/runbooks.en.yaml) and [the Russian ConfigMap](../docs/examples/runbooks.ru.yaml) in sync.
+
 Navigation is in `src/data/navigation.ts`. The interactive architecture and configuration pages use `src/i18n/`, `src/data/` and `src/lib/generator.ts`. Update `referenceSections` in `src/data/guides.ts` when you change their headings.
 
 ## Preview locally
@@ -29,6 +31,8 @@ npm run dev
 ```
 
 To show the sign-in link, set `VITE_PRODUCT_URL` to an HTTP or HTTPS instance URL without credentials. The Pages workflow reads the repository variable `INCIDENTGPT_PRODUCT_URL`. Only the upstream repository has a fallback address. Theme and language preferences stay in the browser.
+
+The README screenshots in `docs/images/` at the repository root show `#/en` in light mode and `#/ru` in dark mode. Capture the Pages build at 1360 × 876 with reduced motion enabled and save as lossless WebP. Both SVG illustrations respect the system motion preference.
 
 ## Verify the Pages build
 

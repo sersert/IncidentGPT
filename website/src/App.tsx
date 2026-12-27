@@ -185,7 +185,7 @@ export default function App() {
           {guide ? (
             <GuidePage guide={guide} language={language} t={t} />
           ) : route.id === "configuration" ? (
-            <ConfigurationPage t={t} />
+            <ConfigurationPage t={t} language={language} />
           ) : route.id === "architecture" ? (
             <ArchitecturePage t={t} />
           ) : (

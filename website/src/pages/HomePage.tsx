@@ -34,6 +34,11 @@ export function HomePage({
                   {t.navigation[page]} <ArrowRight size={16} />
                 </a>
               ))}
+              {id === "reference" && (
+                <a href={buildRoute(language, "configuration", "generator")}>
+                  {t.generator.title} <ArrowRight size={16} />
+                </a>
+              )}
             </div>
           );
         })}
@@ -48,7 +53,7 @@ export function HomePage({
             <ArrowRight size={16} />
           </a>
         </div>
-        <IncidentPreview t={t} />
+        <IncidentPreview t={t} language={language} />
       </section>
     </>
   );

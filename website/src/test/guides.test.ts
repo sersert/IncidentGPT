@@ -24,7 +24,11 @@ describe("bilingual guides", () => {
       expect(new Set(ids).size).toBe(ids.length);
       expect(ru.sections.map((section) => section.id)).toEqual(ids);
       for (const [index, section] of en.sections.entries()) {
-        const commands = (text: string) => text.match(/```[\s\S]*?```/g);
+        const commands = (text: string) =>
+          text
+            .replace("/#/ru/runbooks", "/#/en/runbooks")
+            .replaceAll("runbooks.ru.yaml", "runbooks.en.yaml")
+            .match(/```[\s\S]*?```/g);
         expect(commands(section.body)).toEqual(
           commands(ru.sections[index].body),
         );
@@ -44,6 +48,30 @@ describe("bilingual guides", () => {
     });
   });
 
+  for (const lang of ["en", "ru"] as const) {
+    it(`links every ${lang} runbook from the enricher base URL`, () => {
+      const guide = getGuide(lang, "runbooks")!;
+      const recipe = getGuide(lang, "cookbook")!.sections.find(
+        (s) => s.id === "links",
+      )!;
+      const base = recipe.body.match(/runbookBaseUrl: "(.+)"/)![1];
+      expect(base).toBe(
+        `https://sersert.github.io/IncidentGPT/#/${lang}/runbooks`,
+      );
+      for (const { label, id } of guide.sections) {
+        const url = new URL(`${base}/${label.toLowerCase()}`);
+        expect(parseRouteHash(url.hash, "en")).toEqual({
+          language: lang,
+          path: "runbooks",
+          section: id,
+        });
+        expect(guideLink(`runbooks.md#${id}`, lang)).toBe(
+          `#/${lang}/runbooks?s=${id}`,
+        );
+      }
+    });
+  }
+
   it("searches section content and ranks headings first", () => {
     const index = searchIndex("en", translations.en);
     expect(searchDocs(index, "Redis")[0].title).toMatch(/Redis/);
@@ -52,7 +80,7 @@ describe("bilingual guides", () => {
     );
     expect(
       searchDocs(index, "OOMKilled").map((entry) => entry.section),
-    ).toEqual(["alerts-vs-incidents"]);
+    ).toEqual(["alerts-vs-incidents", "kubepodcrashlooping"]);
     expect(
       searchDocs(searchIndex("ru", translations.ru), "алерты приходят")[0]
         .section,

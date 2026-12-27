@@ -11,7 +11,9 @@ export const ru = {
     quickstart: "Локальный запуск",
     installation: "Установка с Helm",
     examples: "Тестовый алерт",
+    cookbook: "Рецепты Helm",
     webUi: "Разбор инцидента",
+    runbooks: "Инструкции по алертам",
     logs: "Подключение логов",
     troubleshooting: "Диагностика",
     architecture: "Архитектура",
@@ -60,7 +62,7 @@ export const ru = {
     title: "KubePodCrashLooping",
     summary: "3 связанных алерта · payments",
     tabsLabel: "Пример вкладок инцидента",
-    tabs: ["Обзор", "Расследование", "Runbooks", "Передача"],
+    tabs: ["Обзор", "Расследование", "Инструкции", "Передача"],
     evidence: "Пример данных",
     footer: "В карточке доступны время событий и сведения о поде.",
     panels: [
@@ -281,7 +283,7 @@ export const ru = {
       aiWorkerEnv: "Переменные AI Worker",
       backendEnv: "Переменные backend",
       promql: "Настройка метрик Prometheus",
-      runbooks: "Runbooks",
+      runbooks: "Ссылки на инструкции",
       generator: "Генератор Helm values",
     },
     tableHeaders: {
@@ -299,7 +301,7 @@ export const ru = {
     promqlIntro:
       "Подставьте {{ .Namespace }} или {{ .Pod }} в шаблон запроса, чтобы ограничить выборку нужным пространством имён или подом.",
     runbooksIntro:
-      "У RUNBOOK_BASE_URL обрезается хвостовой слеш, и к нему добавляется имя алерта в нижнем регистре. KubePodCrashLooping превращается в https://runbooks.example.com/alerts/kubepodcrashlooping.",
+      "Enricher дописывает к RUNBOOK_BASE_URL имя алерта в нижнем регистре. Если правило уже задаёт runbook_url, ссылка из правила сохраняется.",
     metricLabels: {
       unit: "Единица",
       trend: "Тренд",

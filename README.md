@@ -2,9 +2,11 @@
 
 IncidentGPT adds Prometheus metrics and Kubernetes events to alerts from Alertmanager. It groups alerts into incidents and asks a model to suggest a cause and checks to run. Review the draft in the web UI or follow the incident in Telegram.
 
-[English docs](https://sersert.github.io/IncidentGPT/#/en) · [Документация на русском](https://sersert.github.io/IncidentGPT/#/ru) · [Helm installation](website/docs/en/installation.md) · [Troubleshooting](website/docs/en/troubleshooting.md)
+[English Docs](https://sersert.github.io/IncidentGPT/#/en) · [Russian Docs](https://sersert.github.io/IncidentGPT/#/ru) · [Helm cookbook](website/docs/en/cookbook.md) · [Alert runbooks](website/docs/en/runbooks.md)
 
-![Alertmanager sends a webhook to the enricher. The backend stores the group for the web UI and the worker sends notifications to Telegram.](website/public/images/flow.svg)
+![The enricher sends individual alerts to the worker for Telegram. The backend stores each group and receives the worker’s draft analysis.](website/public/images/flow.svg)
+
+The worker can notify Telegram about a single alert while the enricher waits for related alerts. With the default Helm settings, the group closes 40 seconds after the first alert in a namespace.
 
 ## Try the web UI locally
 
@@ -26,13 +28,13 @@ docker compose -p incidentgpt-login-preview -f deploy/login-preview.compose.yaml
 
 ## Investigate an alert
 
-Suppose a container restarts, the deployment loses two replicas and HTTP 5xx responses increase. With the default Helm settings, alerts received in the same namespace within 40 seconds of the first alert appear together.
-
-Check the container’s last termination reason and memory use before accepting the suggested cause. IncidentGPT does not run the suggested commands.
+A container restarts, the deployment loses two replicas and HTTP 5xx responses increase. Start with the [container’s last exit reason](website/docs/en/runbooks.md#kubepodcrashlooping). Then check [replica readiness](website/docs/en/runbooks.md#kubedeploymentreplicasmismatch) and [the error rate under load](website/docs/en/runbooks.md#http5xxratehigh). IncidentGPT does not run the suggested commands.
 
 ![Example incident with three alerts for payment-svc beside a draft analysis and a suggested memory check](website/public/images/incident.webp)
 
 *The operator UI is in Russian. This screenshot uses sample data.*
+
+[Link alerts to runbooks or show the instructions in the incident](website/docs/en/cookbook.md). The sample ConfigMaps include all three checks in [English](docs/examples/runbooks.en.yaml) and [Russian](docs/examples/runbooks.ru.yaml).
 
 ## Set up a test cluster
 
@@ -40,7 +42,11 @@ Check the container’s last termination reason and memory use before accepting 
 2. [Send a test alert](website/docs/en/examples.md). Check the incident in the UI and the notification in Telegram before routing real alerts.
 3. [Attach log excerpts](website/docs/en/logs.md) if you run OpenSearch or Elasticsearch. Review [what the sanitizer masks](docs/security/data-sanitizer-en.md) before sending data outside the cluster.
 
-## Reference
+## Documentation
+
+| [English Docs](https://sersert.github.io/IncidentGPT/#/en) | [Russian Docs](https://sersert.github.io/IncidentGPT/#/ru) |
+| :---: | :---: |
+| [![English documentation in light mode](docs/images/site-en.webp)](https://sersert.github.io/IncidentGPT/#/en) | [![Russian documentation in dark mode](docs/images/site-ru.webp)](https://sersert.github.io/IncidentGPT/#/ru) |
 
 | Topic | Guides |
 | --- | --- |
