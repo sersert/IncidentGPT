@@ -1,5 +1,11 @@
 import type { Language, Translation } from "../i18n/types";
-import { buildRoute, pagePath, repo, routes, type PageId } from "./navigation";
+import {
+  buildRoute,
+  pagePath,
+  routes,
+  sourceFile,
+  type PageId,
+} from "./navigation";
 
 export type Section = { id: string; label: string; body: string };
 export type Guide = { title: string; description: string; sections: Section[] };
@@ -43,7 +49,7 @@ export function guideLink(href: string, language: Language) {
   const page = routes.find((item) => file === `${item.path}.md`);
   if (page) return buildRoute(language, page.path, section);
   if (href.startsWith("../../../docs/"))
-    return href.replace("../../../", `${repo}/blob/main/`);
+    return sourceFile(href.slice("../../../".length));
   return href;
 }
 

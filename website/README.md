@@ -38,6 +38,12 @@ The README screenshots in `docs/images/` at the repository root show `#/en` in l
 
 Edit [grouping.svg](public/images/grouping.svg) and [log-excerpt.svg](public/images/log-excerpt.svg) once for GitHub and the site. In a guide, use a Markdown image with localized alt text and the path `../../public/images/grouping.svg` or `../../public/images/log-excerpt.svg`. The site adds playback controls and stacks the two halves on narrow screens. Keep the result readable with reduced motion enabled.
 
+## Preview a branch on a fork
+
+In the fork’s Pages settings, select **GitHub Actions**. Allow the feature branch in the `github-pages` environment, then run **Deploy GitHub Pages** from that branch. This publishes to the fork’s Pages URL. Run the workflow again to refresh it after a push.
+
+For branches other than `main`, the workflow sets `VITE_DOCS_SOURCE` so **View source** and sample files open at the deployed commit. The project link still points to the upstream repository.
+
 ## Verify the Pages build
 
 ```bash

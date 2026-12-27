@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getGuide, guideLink } from "../data/guides";
-import { groups, parseRouteHash, routes } from "../data/navigation";
+import { groups, parseRouteHash, routes, sourceFile } from "../data/navigation";
 import { translations } from "../i18n";
 import { searchDocs, searchIndex } from "../lib/search";
 
@@ -46,6 +46,22 @@ describe("bilingual guides", () => {
       path: "examples",
       section: "alertmanager",
     });
+  });
+
+  it("links preview guides and samples to the deployed revision", () => {
+    const root = "https://github.com/example/IncidentGPT/blob/abc1234";
+    vi.stubEnv("VITE_DOCS_SOURCE", root);
+    try {
+      expect(sourceFile("website/docs/en/quickstart.md")).toBe(
+        `${root}/website/docs/en/quickstart.md`,
+      );
+      expect(guideLink("../../../docs/examples/runbooks.ru.yaml", "ru")).toBe(
+        `${root}/docs/examples/runbooks.ru.yaml`,
+      );
+      expect(guideLink("runbooks.md", "ru")).toBe("#/ru/runbooks");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   for (const lang of ["en", "ru"] as const) {

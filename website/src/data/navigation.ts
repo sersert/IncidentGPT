@@ -45,6 +45,11 @@ export const groups = [
 
 export const repo = "https://github.com/sersert/IncidentGPT";
 
+export function sourceFile(path: string) {
+  const root = import.meta.env.VITE_DOCS_SOURCE || `${repo}/blob/main`;
+  return `${root}/${path}`;
+}
+
 export function pagePath(id: PageId) {
   return routes.find((route) => route.id === id)!.path;
 }

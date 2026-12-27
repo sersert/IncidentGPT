@@ -9,7 +9,7 @@ import {
   getRouteByPath,
   parseRouteHash,
   routes,
-  repo,
+  sourceFile,
 } from "./data/navigation";
 import { readPreference, savePreference } from "./lib/preferences";
 import {
@@ -199,9 +199,7 @@ export default function App() {
           {!isHome && (
             <nav className="article-links" aria-label={t.common.navigation}>
               {guide && (
-                <a
-                  href={`${repo}/blob/main/website/docs/${language}/${path}.md`}
-                >
+                <a href={sourceFile(`website/docs/${language}/${path}.md`)}>
                   <FileText size={16} />
                   {t.common.source}
                 </a>
