@@ -4,7 +4,7 @@ IncidentGPT consists of four Go components and a React UI:
 
 - `enricher`: receives Alertmanager webhooks, enriches alerts with Prometheus and Kubernetes context, buffers related alerts in Redis and sends groups to the backend by default.
 - `backend`: persists incidents/evidence/knowledge in Redis and serves authenticated investigation/report workflows.
-- `sanitizer`: HMAC-authenticated, fail-closed data boundary before configured destinations and new feature persistence.
+- [Sanitizer](../website/docs/en/sanitizer.md) checks JSON or text when a client requests it. The client forwards the returned data. The Redis grouping buffer can already contain the original enriched alert.
 - `ui`: React pages served by nginx with Basic authentication by default or optional browser sessions.
 - `ai-worker`: posts raw alerts to Telegram, calls an OpenAI-compatible chat completions endpoint and publishes an engineering draft analysis.
 

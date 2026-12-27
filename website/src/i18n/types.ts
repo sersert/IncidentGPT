@@ -53,6 +53,14 @@ export type Translation = {
     source: string;
     next: string;
   };
+  sanitizerExample: {
+    destination: string;
+    input: string;
+    output: string;
+    count: string;
+    defaults: string;
+    note: string;
+  };
   motion: {
     grouping: string;
     groupingAlt: string;

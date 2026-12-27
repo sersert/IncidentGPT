@@ -18,6 +18,7 @@ export const en = {
     troubleshooting: "Troubleshooting",
     architecture: "Architecture",
     configuration: "Configuration",
+    sanitizer: "Data sanitizer",
     limitations: "Limitations",
   },
   common: {
@@ -45,6 +46,14 @@ export const en = {
     system: "System",
     source: "View source",
     next: "Next",
+  },
+  sanitizerExample: {
+    destination: "Destination",
+    input: "Input",
+    output: "Result",
+    count: "Replacements",
+    defaults: "Compare all destinations at the default settings",
+    note: "The webhook, logs and debug policies always use partial IP masking.",
   },
   motion: {
     grouping: "Three alerts in one 40-second window",
@@ -198,7 +207,7 @@ export const en = {
       {
         title: "LLM analysis",
         input: "Prometheus, Kubernetes and log context",
-        action: "Chat completions request through Sanitizer",
+        action: "The worker builds the model request from sanitized data.",
         output: "Probable root cause, fix steps and confidence",
         dependency: "OpenRouter/OpenAI-compatible API",
         error: "Raw alert remains, analysis is skipped",
@@ -224,8 +233,8 @@ export const en = {
       body: "Two independent failures in one namespace can end up in the same incident. Durable delivery, dependency rules and manual regrouping are optional.",
     },
     sanitizationParagraphs: [
-      "Sanitizer masks matching credentials and tokens before data goes to external services. It checks the model response again before delivery.",
-      "The enricher and ai-worker sign requests with a shared HMAC key. In fail-closed mode, a failed check blocks delivery of the original payload.",
+      "The enricher checks alerts and groups before forwarding them. The worker checks model input and Telegram text separately. The destination determines how much of an address remains visible.",
+      "In the default grouping mode, Redis buffers enriched alerts before the group check. Restrict access to the buffer separately.",
     ],
     failureHeaders: {
       component: "Component unavailable",
@@ -260,7 +269,7 @@ export const en = {
       {
         component: "Sanitizer",
         behavior:
-          "With SANITIZER_FAIL_CLOSED=true the original payload is not sent to the LLM or Telegram.",
+          "The worker skips the affected model call or Telegram message if the check fails.",
       },
       {
         component: "Telegram",
@@ -467,12 +476,12 @@ export const en = {
         },
         SANITIZER_URL: {
           description:
-            "Sanitizer masks the prompt before the LLM call and the model answer before Telegram.",
+            "The worker checks the input before building a prompt and checks each message before Telegram delivery.",
         },
         SANITIZER_AUTH_SHARED_SECRET: {
           description:
             "HMAC key shared with sanitizer and enricher. All three components must carry the same value.",
-          note: "Sanitizer itself keeps SANITIZER_FAIL_CLOSED=true by default: if it rejects a payload or is unavailable, the original data is not sent to the LLM or Telegram.",
+          note: "Every client of this service needs the same signing key. Resource aliases use a separate key.",
         },
       },
       backend: {

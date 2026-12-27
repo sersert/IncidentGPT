@@ -1,0 +1,88 @@
+.mask-example {
+  margin-block: 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+  font-size: 14px;
+}
+.mask-controls,
+.mask-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 292px), 1fr));
+}
+.mask-controls {
+  background: var(--card-2);
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 550;
+}
+.mask-controls > * {
+  padding: 14px 18px;
+}
+.mask-controls select,
+.mask-controls .tabs {
+  display: flex;
+  margin: 6px 0 0;
+  width: 100%;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  min-height: 42px;
+  font-family: var(--mono);
+}
+.mask-controls select {
+  padding-inline: 10px;
+}
+.mask-controls .tabs button {
+  flex: 1;
+  font: inherit;
+  padding: 0 4px;
+}
+.mask-controls .tabs button.selected {
+  border-color: var(--ai);
+  color: var(--ai);
+}
+.mask-panels > div {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.mask-panels strong,
+.mask-panels dl > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mask-panels small {
+  margin-left: auto;
+  font-weight: 500;
+  color: var(--muted);
+}
+.mask-panels dl {
+  margin: 12px 0 0;
+  font: 13px/1.9 var(--mono);
+}
+.mask-panels dl > div {
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+.mask-panels dt {
+  width: 8ch;
+  color: var(--muted);
+}
+.mask-panels dd[data-changed="true"],
+.mask-panels svg,
+.mask-example summary {
+  color: var(--ai);
+  font-weight: 600;
+}
+.mask-example details,
+.mask-example > p {
+  padding: 12px 18px;
+  margin: 0;
+}
+.mask-example summary {
+  cursor: pointer;
+}

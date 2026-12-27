@@ -15,6 +15,7 @@ for (const language of ["en", "ru"]) {
       "quickstart",
       "installation",
       "configuration",
+      "sanitizer",
       "cookbook",
       "web-ui",
       "runbooks",

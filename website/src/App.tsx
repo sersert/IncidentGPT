@@ -192,7 +192,7 @@ export default function App() {
           ) : route.id === "configuration" ? (
             <ConfigurationPage t={t} language={language} />
           ) : route.id === "architecture" ? (
-            <ArchitecturePage t={t} />
+            <ArchitecturePage t={t} language={language} />
           ) : (
             <HomePage t={t} language={language} />
           )}

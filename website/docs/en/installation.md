@@ -42,6 +42,8 @@ Keep ingress disabled. This example allows the session cookie over HTTP for loop
 
 ## Create the credentials <!-- secrets -->
 
+The [sanitizer guide](sanitizer.md) explains which clients share the signing key and how to check the rules with synthetic data.
+
 Save the following in `values-secret.yaml`. Generate two values with `openssl rand -hex 32`. Put the first in all three `<shared-key>` fields and the second in `hashKey`. Fill in the bot token, chat IDs and provider key.
 
 ```yaml

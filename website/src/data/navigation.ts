@@ -6,6 +6,7 @@ export type PageId =
   | "architecture"
   | "installation"
   | "configuration"
+  | "sanitizer"
   | "webUi"
   | "logs"
   | "examples"
@@ -31,6 +32,7 @@ export const routes: Route[] = [
   { id: "troubleshooting", path: "troubleshooting" },
   { id: "architecture", path: "architecture" },
   { id: "configuration", path: "configuration" },
+  { id: "sanitizer", path: "sanitizer" },
   { id: "limitations", path: "limitations" },
 ];
 
@@ -40,7 +42,7 @@ export const groups = [
     pages: ["quickstart", "installation", "examples", "cookbook"],
   },
   { id: "operate", pages: ["webUi", "runbooks", "logs", "troubleshooting"] },
-  { id: "reference", pages: ["architecture", "configuration", "limitations"] },
+  { id: "reference", pages: ["architecture", "configuration", "sanitizer", "limitations"] },
 ] as const;
 
 export const repo = "https://github.com/sersert/IncidentGPT";

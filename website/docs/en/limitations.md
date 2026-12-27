@@ -22,7 +22,7 @@ The chart installs one Redis instance with a 2 GiB volume. Monitor disk space, b
 
 Replace the chart’s example credentials before exposing the UI. Configure HTTPS and check the source ranges in the ingress NetworkPolicy. A read-only account can see the same data as an administrator.
 
-[Sanitizer](../../../docs/security/data-sanitizer-en.md) masks values that match its rules. Check the fields that reach Telegram and your model provider. Keep tokens, Kubernetes Secrets and full configuration dumps out of alert annotations and logs.
+The [sanitizer](sanitizer.md) masks values that match its rules. Check the fields that reach Telegram and your model provider. Keep tokens, Kubernetes Secrets and full configuration dumps out of alert annotations and logs.
 
 ## Replicas and retries <!-- scaling -->
 

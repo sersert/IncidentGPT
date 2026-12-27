@@ -46,7 +46,7 @@ Start with the [container’s last exit reason](website/docs/en/runbooks.md#kube
 
 1. [Build the images and install with Helm](website/docs/en/installation.md). Use a test [Telegram channel](docs/telegram-setup.en.md) and a separate provider key.
 2. [Send a test alert](website/docs/en/examples.md). Check the incident in the UI and the notification in Telegram before routing real alerts.
-3. [Attach log excerpts](website/docs/en/logs.md) if you run OpenSearch or Elasticsearch. Review [what the sanitizer masks](docs/security/data-sanitizer-en.md) before sending data outside the cluster.
+3. [Check the sanitizer locally](website/docs/en/sanitizer.md) before sending data outside the cluster. Compare what the worker, model and Telegram receive. If you use OpenSearch or Elasticsearch, [attach log excerpts](website/docs/en/logs.md).
 
 With log collection enabled, the enricher skips `INFO` and groups repeated messages from the same pod. Here, `×3` counts three log entries for a database timeout.
 
@@ -62,6 +62,7 @@ With log collection enabled, the enricher skips `INFO` and groups repeated messa
 | --- | --- |
 | On call | [Web UI](website/docs/en/web-ui.md) · [Troubleshooting](website/docs/en/troubleshooting.md) · [Component health and AI pause (RU)](docs/operations.md) |
 | Deployment | [Architecture](https://sersert.github.io/IncidentGPT/#/en/architecture) · [Helm values](deploy/incidentgpt/values.yaml) · [Limitations](website/docs/en/limitations.md) |
+| Data sanitizer | [English guide](website/docs/en/sanitizer.md) · [Руководство на русском](website/docs/ru/sanitizer.md) · [API and masking rules](docs/security/data-sanitizer-en.md) |
 | Development | [HTTP endpoints and Redis keys](docs/architecture.md) · [UI tests (RU)](ui/README.md) · [Documentation site](website/README.md) |
 
 <details>

@@ -91,4 +91,4 @@ These five lines come from one pod. Three database timeouts share a sample and a
 
 The enricher searches around `startsAt`, prioritizes the affected pod, drops INFO lines and groups repeated errors. The chart defaults to ten minutes before the alert and two minutes after. Set `logsMaxLines` to limit the number of groups sent for analysis.
 
-Check the [sanitizer rules](../../../docs/security/data-sanitizer-en.md) on sample logs before enabling external delivery.
+Check the [sanitizer rules](sanitizer.md) on sample logs before enabling external delivery.

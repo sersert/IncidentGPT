@@ -59,7 +59,9 @@ kubectl -n incidentgpt logs deploy/ai-worker --tail=60
 kubectl -n incidentgpt logs deploy/incidentgpt-sanitizer --tail=60
 ```
 
-Check that the bot can post to the selected channel. For an OpenRouter 401, verify the provider URL and Secret keys. If the sanitizer rejects requests, check the shared key and clock on all three services. Keep fail-closed mode enabled.
+For a sanitizer error, [check the status code, request size and signing key](sanitizer.md).
+
+Check that the bot can post to the selected channel. For an OpenRouter 401, verify the provider URL and Secret keys.
 
 If operations monitoring is enabled, check `/operations`. A newly configured AI control starts paused. While paused, the worker can still deliver individual alerts.
 

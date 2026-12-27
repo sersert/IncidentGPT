@@ -1,11 +1,12 @@
-import type { Translation } from "../i18n/types";
+import type { Language, Translation } from "../i18n/types";
+import { buildRoute } from "../data/navigation";
 import { AlertFlow } from "../components/AlertFlow";
 import { ArchitectureDiagram } from "../components/ArchitectureDiagram";
 import { Callout } from "../components/Callout";
 import { CodeBlock } from "../components/CodeBlock";
 import { MotionDiagram } from "../components/MotionDiagram";
 
-type PageProps = { t: Translation };
+type PageProps = { t: Translation; language: Language };
 
 const architectureChart = `flowchart TD
     Alertmanager -->|POST /alert| Enricher
@@ -14,6 +15,8 @@ const architectureChart = `flowchart TD
     Backend -->|/incident-group| Worker
     Backend --> Redis[(Redis)]
     UI[Web UI] --> Backend
+    Enricher --> Sanitizer
+    Backend --> Sanitizer
     Worker --> Sanitizer
     Worker --> Telegram
     Worker --> OpenRouter
@@ -46,7 +49,7 @@ if firstAlertInGroup {
     scheduleFlush(key, corrSettle)
 }`;
 
-export function ArchitecturePage({ t }: PageProps) {
+export function ArchitecturePage({ t, language }: PageProps) {
   const page = t.architecture;
   return (
     <article className="doc-page">
@@ -103,6 +106,7 @@ export function ArchitecturePage({ t }: PageProps) {
         {page.sanitizationParagraphs.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
+        <a href={buildRoute(language, "sanitizer")}>{t.navigation.sanitizer}</a>
       </section>
       <section id="failures">
         <h2>{page.headings.failures}</h2>

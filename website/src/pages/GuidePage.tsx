@@ -3,6 +3,7 @@ import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { CodeBlock } from "../components/CodeBlock";
 import { MotionDiagram } from "../components/MotionDiagram";
+import { SanitizerExample } from "../components/SanitizerExample";
 import { guideLink, type Guide } from "../data/guides";
 import type { Language, Translation } from "../i18n/types";
 
@@ -53,6 +54,16 @@ export function GuidePage({
       );
     },
   };
+  const exampleComponents: Components = {
+    ...components,
+    table: ({ children }) => (
+      <SanitizerExample labels={t.sanitizerExample}>
+        <div className="table-wrap">
+          <table>{children}</table>
+        </div>
+      </SanitizerExample>
+    ),
+  };
   return (
     <article className="doc-page">
       {guide.sections.map(({ id, label, body }) => (
@@ -69,7 +80,10 @@ export function GuidePage({
               ),
             )}
           </h2>
-          <Markdown remarkPlugins={[remarkGfm]} components={components}>
+          <Markdown
+            remarkPlugins={[remarkGfm]}
+            components={id === "sanitizer-example" ? exampleComponents : components}
+          >
             {body}
           </Markdown>
         </section>
