@@ -103,7 +103,7 @@ func handleEvaluationRuns(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	sort.Slice(selected, func(i, j int) bool { return selected[i].ID < selected[j].ID })
-	actor, _, _ := r.BasicAuth()
+	actor := verifiedActor(r)
 	if len(actor) > 200 {
 		http.Error(w, "actor exceeds budget", 400)
 		return
@@ -322,7 +322,7 @@ func handleEvaluationReview(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "result unavailable", 503)
 		return
 	}
-	actor, _, _ := r.BasicAuth()
+	actor := verifiedActor(r)
 	review := EvaluationReview{Revision: request.Revision + 1, Verdict: request.Verdict, Note: request.Note, Actor: actor, At: time.Now().UTC()}
 	safe, err := newSanitizerClient(env("SANITIZER_URL", ""), env("SANITIZER_AUTH_SHARED_SECRET", ""), 3*time.Second).SanitizePayload(ctx, "backend", "webhook", review)
 	var clean EvaluationReview

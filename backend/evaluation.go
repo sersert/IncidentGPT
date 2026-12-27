@@ -244,7 +244,7 @@ func handleEvaluationCases(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "invalid bounded test case", 400)
 		return
 	}
-	actor, _, _ := r.BasicAuth()
+	actor := verifiedActor(r)
 	if len(actor) > 200 {
 		http.Error(w, "invalid actor", 400)
 		return

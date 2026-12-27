@@ -63,9 +63,11 @@ if args.verify_proof:
     case = api('GET', '/evaluation/cases/' + proof['case_id'])
     run = api('GET', '/evaluation/runs/' + proof['run_id'])
     assert case['snapshot_hash'] == proof['snapshot_hash']
+    assert case['created_by'] == run['run']['created_by'] == 'preview-operator'
     assert sorted(result['status'] for result in run['results']) == ['complete', 'complete', 'failed']
     alpha = next(result for result in run['results'] if result['profile']['id'] == 'alpha')
     assert alpha['review']['revision'] == 1 and alpha['review']['verdict'] == 'partial'
+    assert alpha['review']['reviewed_by'] == 'preview-operator'
     assert len(calls()['calls']) == proof['provider_calls']
     assert len(calls()['telegram']) == proof['telegram_calls']
     print('PASS: case, snapshot, comparison and human review survive backend/worker restart; no new inference or Telegram sends')
@@ -76,6 +78,7 @@ api('PUT', '/operations/ai-control', {'enabled': False, 'revision': state['revis
 before = calls()
 case = api('POST', '/evaluation/cases', {'name': 'Preview: retained OOM observations', 'scenario': 'Synthetic incident. Container terminated with OOMKilled. Memory usage 510 MiB, limit 512 MiB. Node conditions unavailable.', 'expected_cause': 'DO_NOT_SEND_REFERENCE: container memory exhaustion; confirm node state.'}, status=201)
 assert case['input']['evidence'][0]['excerpt'].startswith('Synthetic incident')
+assert case['created_by'] == case['reference']['actor'] == 'preview-operator'
 assert case['reference']['cause'].startswith('DO_NOT_SEND_REFERENCE')
 payload = {'profile_ids': ['alpha', 'beta', 'invalid'], 'request_id': str(uuid.uuid4()), 'confirm_provider_calls': True}
 run = api('POST', '/evaluation/cases/' + case['case_id'] + '/runs', payload, status=202)
@@ -86,6 +89,7 @@ api('POST', '/evaluation/cases', {'name': 'foreign', 'scenario': 'test'}, status
 time.sleep(2)
 waiting = api('GET', '/evaluation/runs/' + run['run_id'])
 assert waiting['paused'] and all(item['status'] == 'queued' for item in waiting['results'])
+assert waiting['run']['created_by'] == 'preview-operator'
 assert len(calls()['calls']) == len(before['calls'])
 state = api('GET', '/operations/ai-control')
 api('PUT', '/operations/ai-control', {'enabled': True, 'revision': state['revision']})
