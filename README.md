@@ -18,7 +18,9 @@ cd IncidentGPT
 docker compose -p incidentgpt-login-preview -f deploy/login-preview.compose.yaml up -d --build
 ```
 
-Open [127.0.0.1:8186](http://127.0.0.1:8186), select **EN** in the header and sign in as `preview-operator` with `preview-only-password`. This local preview runs the UI, backend and Redis. The queue starts empty and model requests are off.
+Open [127.0.0.1:8186](http://127.0.0.1:8186) and sign in as `preview-operator` with `preview-only-password`. The UI opens in Russian if your browser’s preferred language is Russian and in English otherwise. Use **RU** or **EN** in the header to override it.
+
+This local preview runs the UI, backend and Redis. The queue starts empty and model requests are off.
 
 Stop the preview when you finish.
 

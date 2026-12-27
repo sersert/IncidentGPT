@@ -2,7 +2,7 @@
 
 Follow a container restart from the on-call dashboard to the incident record. The screenshots use sample data.
 
-Select **EN** in the header to switch from Russian to English. Switching languages keeps your filters and unsaved drafts. Incident text, logs and model responses stay in their original language.
+The UI opens in Russian if your browser’s preferred language is Russian and in English otherwise. Use **RU** or **EN** in the header to save a different preference. Switching languages keeps your filters and unsaved drafts. Incident text, logs and model responses stay in their original language.
 
 ## Find the incident <!-- components -->
 

@@ -14,9 +14,11 @@ Compose builds the UI and backend and starts Redis. The preview listens on the l
 
 ## Sign in <!-- login -->
 
-Open [http://127.0.0.1:8186](http://127.0.0.1:8186). Select **EN** in the header. Use `preview-operator` and `preview-only-password`. The local preview is the only place to use this shared account.
+Open [http://127.0.0.1:8186](http://127.0.0.1:8186). Use `preview-operator` and `preview-only-password`. The local preview is the only place to use this shared account.
 
-The dashboard starts with an empty queue. Open the incident list at `/incidents` or the operator guide at `/help`. The browser remembers your language choice.
+If your browser’s preferred language is Russian, the sign-in page opens in Russian. Otherwise it opens in English. Select **RU** or **EN** in the header to save your preference.
+
+The dashboard starts with an empty queue. Open the incident list at `/incidents` or the operator guide at `/help`.
 
 ## Check the session <!-- verify -->
 

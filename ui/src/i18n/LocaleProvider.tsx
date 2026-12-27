@@ -10,10 +10,12 @@ const storageKey = 'incidentgpt-language'
 
 function initialLanguage(): Language {
   try {
-    return localStorage.getItem(storageKey) === 'en' ? 'en' : 'ru'
+    const saved = localStorage.getItem(storageKey)
+    if (saved === 'ru' || saved === 'en') return saved
   } catch {
-    return 'ru'
+    // Browsers that block storage can still report their preferred language.
   }
+  return /^ru(?:-|$)/i.test(navigator.language) ? 'ru' : 'en'
 }
 
 function createLocale(language: Language, setLanguage: (value: Language) => void) {

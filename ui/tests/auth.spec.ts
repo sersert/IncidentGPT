@@ -172,15 +172,48 @@ test('sign-in keeps credentials, errors and language across the session boundary
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru')
 })
 
-test('language switching still works when browser storage is blocked', async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(window, 'localStorage', {
-      get() { throw new DOMException('Storage disabled', 'SecurityError') },
+for (const [locale, expected] of [
+  ['ru', 'ru'],
+  ['ru-KZ', 'ru'],
+  ['en-US', 'en'],
+  ['fr-FR', 'en'],
+] as const) {
+  test.describe(`browser locale ${locale}`, () => {
+    test.use({ locale })
+
+    test('uses the browser default until the user chooses a language', async ({ page }) => {
+      await page.route('**/api/v1/auth/session', route => route.fulfill({ status: 401, json: {} }))
+      await page.goto('/')
+      const heading = page.getByRole('heading')
+      await expect(heading).toHaveText(expected === 'ru' ? 'Вход в IncidentGPT' : 'Sign in to IncidentGPT')
+      await expect(page.locator('html')).toHaveAttribute('lang', expected)
+      expect(await page.evaluate(() => localStorage.getItem('incidentgpt-language'))).toBeNull()
+
+      const chosen = expected === 'ru' ? 'en' : 'ru'
+      await page.getByRole('button', { name: chosen.toUpperCase(), exact: true }).click()
+      await page.reload()
+      await expect(page.locator('html')).toHaveAttribute('lang', chosen)
+      await expect(heading).toHaveText(chosen === 'ru' ? 'Вход в IncidentGPT' : 'Sign in to IncidentGPT')
     })
   })
-  await page.route('**/api/v1/auth/session', route => route.fulfill({ status: 401, json: {} }))
-  await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Вход в IncidentGPT' })).toBeVisible()
-  await page.getByRole('button', { name: 'EN', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Sign in to IncidentGPT' })).toBeVisible()
+}
+
+test.describe('blocked storage', () => {
+  test.use({ locale: 'de-DE' })
+
+  test('falls back to the browser language and allows a temporary override', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', {
+        get() { throw new DOMException('Storage disabled', 'SecurityError') },
+      })
+    })
+    await page.route('**/api/v1/auth/session', route => route.fulfill({ status: 401, json: {} }))
+    await page.goto('/')
+    const heading = page.getByRole('heading')
+    await expect(heading).toHaveText('Sign in to IncidentGPT')
+    await page.getByRole('button', { name: 'RU', exact: true }).click()
+    await expect(heading).toHaveText('Вход в IncidentGPT')
+    await page.reload()
+    await expect(heading).toHaveText('Sign in to IncidentGPT')
+  })
 })
