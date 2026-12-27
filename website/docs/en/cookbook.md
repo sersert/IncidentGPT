@@ -69,7 +69,7 @@ incidentgpt-backend:
     existingConfigMap: incidentgpt-preview-runbooks
 ```
 
-**Check.** Open a test incident with a known cluster ID. Under **Решения и runbooks**, expand a title and compare the text with the ConfigMap. If the list is empty, check the cluster ID and mount path. For `partial` or `unavailable`, check the sanitizer connection and [file limits](../../../docs/roadmap/confirmed-memory.md).
+**Check.** Open a test incident with a known cluster ID. Under **Resolutions and runbooks**, expand a title and compare the text with the ConfigMap. If the list is empty, check the cluster ID and mount path. For `partial` or `unavailable`, check the sanitizer connection and [file limits](../../../docs/roadmap/confirmed-memory.md).
 
 ## Group alerts that arrive a minute apart <!-- grouping -->
 
@@ -111,7 +111,7 @@ incidentgpt-backend:
     existingSecret: incidentgpt-preview-viewer
 ```
 
-**Check.** Sign in as `observer` in a private window. The header should show **Только просмотр** (read only). Open the incident queue. The account can read the same incidents as the operator and cannot change them. Basic authentication also requires an nginx password entry.
+**Check.** Sign in as `observer` in a private window. The header should show **Read only**. Open the incident queue. The account can read the same incidents as the operator and cannot change them. Basic authentication also requires an nginx password entry.
 
 ## Scrape the enricher with Prometheus <!-- metrics -->
 

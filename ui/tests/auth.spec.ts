@@ -132,3 +132,55 @@ test('basic mode keeps the existing workspace without session login', async ({
   ).toHaveCount(0)
   expect(sessionRequests).toBe(0)
 })
+
+test('sign-in keeps credentials, errors and language across the session boundary', async ({ page }) => {
+  const requests: string[] = []
+  let signedIn = false
+  await page.route('**/api/v1/**', async route => {
+    const req = route.request()
+    if (!req.url().endsWith('/auth/session')) {
+      return route.fulfill({ json: req.url().endsWith('/dashboard/stats') ? mockDashboardStats : [] })
+    }
+    requests.push(req.method())
+    if (req.method() === 'POST') signedIn = req.postDataJSON().password === 'preview-password'
+    return route.fulfill({ status: signedIn ? 200 : 401, json: signedIn ? { username: 'operator' } : {} })
+  })
+  await page.goto('/help')
+  await page.getByLabel('Логин', { exact: true }).fill('operator')
+  await page.getByLabel('Пароль', { exact: true }).fill('wrong')
+  await page.getByRole('button', { name: 'Войти', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('Неверный логин')
+  await page.getByRole('button', { name: 'EN', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(page).toHaveTitle('Sign in to IncidentGPT')
+  await expect(page.getByRole('alert')).toContainText('Incorrect username or password')
+  await expect(page.getByLabel('Username', { exact: true })).toHaveValue('operator')
+  const password = page.getByLabel('Password', { exact: true })
+  await expect(password).toHaveValue('wrong')
+  await expect(page.getByRole('link', { name: 'Documentation' })).toHaveAttribute('href', /#\/en$/)
+  expect(requests).toEqual(['GET', 'POST'])
+  await password.fill('preview-password')
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'On-call guide' })).toBeVisible()
+  await expect(page).toHaveTitle('Guide · IncidentGPT')
+  await expect(page.getByRole('link', { name: 'Administrator guide' })).toHaveAttribute('href', /#\/en\/quickstart$/)
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'EN', pressed: true })).toBeVisible()
+  await expect(page.locator('body')).not.toContainText(/[а-яё]/i)
+  await page.getByRole('button', { name: 'RU', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Руководство дежурного' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru')
+})
+
+test('language switching still works when browser storage is blocked', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() { throw new DOMException('Storage disabled', 'SecurityError') },
+    })
+  })
+  await page.route('**/api/v1/auth/session', route => route.fulfill({ status: 401, json: {} }))
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Вход в IncidentGPT' })).toBeVisible()
+  await page.getByRole('button', { name: 'EN', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Sign in to IncidentGPT' })).toBeVisible()
+})

@@ -105,3 +105,19 @@ test('operator can request pause before an unavailable worker recovers', async (
   await expect(page.getByRole('button', { name: 'Включить AI', exact: true })).toBeDisabled()
   await expect(page.getByText(/применение состояния пока не подтверждено/)).toBeVisible()
 })
+
+test('monitoring translates component checks without calling the model', async ({ page }) => {
+  const calls: string[] = []
+  await page.route('**/api/v1/operations/**', route => {
+    calls.push(route.request().method())
+    return route.fulfill({ json: snapshot() })
+  })
+  await page.goto('/operations')
+  await expect(page.getByText('Redis не отвечает')).toBeVisible()
+  await page.getByRole('button', { name: 'EN', exact: true }).click()
+  await expect(page).toHaveTitle('System health · IncidentGPT')
+  await expect(page.getByText('Redis is not responding')).toBeVisible()
+  await expect(page.getByText('MCP knowledge base')).toBeVisible()
+  await expect(page.locator('body')).not.toContainText(/[а-яё]/i)
+  expect(calls.every(method => method === 'GET')).toBe(true)
+})

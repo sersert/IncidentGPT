@@ -1,3 +1,5 @@
+import { useLocale } from '@/i18n/LocaleProvider'
+import type { Message } from '@/i18n/en'
 import { IncidentReports } from '@/components/IncidentReports'
 import { IncidentLifecycle } from '@/components/IncidentLifecycle'
 import { DependencyContext } from '@/components/DependencyContext'
@@ -23,8 +25,8 @@ import { Modal } from '@/components/ui/Modal.tsx'
 import { Input } from '@/components/ui/Input.tsx'
 import { Skeleton, SkeletonText } from '@/components/ui/Skeleton.tsx'
 import { useIncident, useSubmitFeedback, useUpdateIncident, useIncidentLogs } from '@/hooks/useIncidents.ts'
-import { formatDate, formatDuration, formatTime } from '@/lib/time.ts'
-import { countOf, words } from '@/lib/plural.ts'
+import { formatTime } from '@/lib/time'
+import { words } from '@/lib/plural.ts'
 
 const eventIcons: Record<ChainEventType, LucideIcon> = {
   deploy: Rocket,
@@ -34,7 +36,8 @@ const eventIcons: Record<ChainEventType, LucideIcon> = {
   k8s_event: Boxes,
 }
 
-function CopyButton({ text, label = 'Копировать' }: { text: string; label?: string }) {
+function CopyButton({ text, label }: { text: string; label?: string }) {
+  const { t } = useLocale()
   const [copied, setCopied] = useState(false)
   return (
     <button
@@ -46,14 +49,15 @@ function CopyButton({ text, label = 'Копировать' }: { text: string; la
       className="ml-auto inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-border-default bg-surface-tertiary px-2 py-1 text-[11px] text-text-secondary transition-colors hover:text-text-primary"
     >
       {copied ? <Check size={11} /> : <Copy size={11} />}
-      {copied ? 'Скопировано' : label}
+      {copied ? t('Скопировано') : label ?? t('Копировать')}
     </button>
   )
 }
 
 function ChainTimeline({ events }: { events: ChainEvent[] }) {
+  const { t } = useLocale()
   if (events.length === 0) {
-    return <p className="py-6 text-center text-[13px] text-text-muted">Цепочка событий пуста</p>
+    return <p className="py-6 text-center text-[13px] text-text-muted">{t('Цепочка событий пуста')}</p>
   }
   return (
     <div>
@@ -79,7 +83,7 @@ function ChainTimeline({ events }: { events: ChainEvent[] }) {
                 <span className="tnum font-mono text-[11.5px] text-text-muted">{formatTime(evt.timestamp)}</span>
                 {evt.is_root_cause && (
                   <span className="rounded-full bg-severity-critical/12 px-[7px] py-0.5 text-[10px] font-semibold tracking-[0.04em] text-severity-critical">
-                    ПЕРВОПРИЧИНА
+                    {t('ПЕРВОПРИЧИНА')}
                   </span>
                 )}
               </div>
@@ -104,8 +108,9 @@ function ChainTimeline({ events }: { events: ChainEvent[] }) {
  * и с причиной — иначе непонятно, почему из 8 пришедших в разбор пошло 6.
  */
 function AlertsInGroup({ alerts }: { alerts: Alert[] }) {
+  const { t, countOf } = useLocale()
   if (alerts.length === 0) {
-    return <p className="py-6 text-center text-[13px] text-text-muted">Алертов не привязано</p>
+    return <p className="py-6 text-center text-[13px] text-text-muted">{t('Алертов не привязано')}</p>
   }
   const kept = alerts.filter((a) => !a.discarded)
   const dropped = alerts.filter((a) => a.discarded)
@@ -120,7 +125,7 @@ function AlertsInGroup({ alerts }: { alerts: Alert[] }) {
       <SeverityDot severity={a.severity} className="translate-y-[3px]" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-2">
-          {!singleName && <span className="text-[13px] font-medium">{a.alertname}</span>}
+          {!singleName && <span className="min-w-0 text-[13px] font-medium [overflow-wrap:anywhere]">{a.alertname}</span>}
           <span className="truncate font-mono text-xs text-text-secondary">{a.description || a.summary}</span>
           {!singleName && <SeverityBadge severity={a.severity} />}
         </div>
@@ -141,8 +146,8 @@ function AlertsInGroup({ alerts }: { alerts: Alert[] }) {
             {singleName} × {alerts.length}
           </span>
         )}
-        <span className="text-text-secondary">{countOf(kept.length, words.alert)} в разборе</span>
-        {dropped.length > 0 && <span className="text-text-muted">· {dropped.length} отброшено</span>}
+        <span className="text-text-secondary">{countOf(kept.length, words.alert)} {t('в разборе')}</span>
+        {dropped.length > 0 && <span className="text-text-muted">· {dropped.length} {t('отброшено')}</span>}
       </div>
 
       {/* Каскад бывает и на сотню алертов — держим высоту, чтобы разбор справа
@@ -152,7 +157,7 @@ function AlertsInGroup({ alerts }: { alerts: Alert[] }) {
         {dropped.length > 0 && (
           <>
             <p className="sticky top-0 mx-2 mb-1 mt-3 border-t border-border-soft bg-surface-secondary pt-3 text-xs font-semibold text-text-secondary">
-              Отброшено как шум · {dropped.length}
+              {t('Отброшено как шум ·')} {dropped.length}
             </p>
             {dropped.map(row)}
           </>
@@ -171,6 +176,7 @@ function LogsViewer({
   loading: boolean
   reason?: string
 }) {
+  const { t } = useLocale()
   const [level, setLevel] = useState('all')
   const [expanded, setExpanded] = useState<Set<number>>(new Set())
 
@@ -188,7 +194,7 @@ function LogsViewer({
   if (logs.length === 0) {
     return (
       <div className="py-6 text-center">
-        <p className="text-[13px] text-text-muted">Логов за окно инцидента не нашлось</p>
+        <p className="text-[13px] text-text-muted">{t('Логов за окно инцидента не нашлось')}</p>
         {reason && <p className="mt-1 text-[11.5px] text-text-muted">{reason}</p>}
       </div>
     )
@@ -198,17 +204,17 @@ function LogsViewer({
     <div>
       <div className="mb-2.5 flex items-center gap-1">
         <Tabs
-          label="Фильтр логов по уровню"
+          label={t('Фильтр логов по уровню')}
           tabs={[
-            { id: 'all', label: 'Все' },
-            { id: 'ERROR', label: 'Ошибки' },
-            { id: 'WARN', label: 'Предупреждения' },
-            { id: 'INFO', label: 'Инфо' },
+            { id: 'all', label: t('Все') },
+            { id: 'ERROR', label: t('Ошибки') },
+            { id: 'WARN', label: t('Предупреждения') },
+            { id: 'INFO', label: t('Инфо') },
           ]}
           active={level}
           onChange={setLevel}
         />
-        <CopyButton text={filtered.map((l) => `${l.timestamp} ${l.level} ${l.message}`).join('\n')} label="Копировать логи" />
+        <CopyButton text={filtered.map((l) => `${l.timestamp} ${l.level} ${l.message}`).join('\n')} label={t('Копировать логи')} />
       </div>
       <div className="max-h-[420px] overflow-auto rounded-lg border border-border-default bg-surface-primary p-2 font-mono text-[11.5px]">
         {filtered.map((log, i) => (
@@ -238,7 +244,7 @@ function LogsViewer({
             )}
           </div>
         ))}
-        {filtered.length === 0 && <p className="py-4 text-center text-text-muted">Под этот фильтр логов нет</p>}
+        {filtered.length === 0 && <p className="py-4 text-center text-text-muted">{t('Под этот фильтр логов нет')}</p>}
       </div>
     </div>
   )
@@ -250,15 +256,16 @@ function LogsViewer({
  * повторами, на которой строился разбор.
  */
 function EnrichmentLogs({ data }: { data: Record<string, unknown> }) {
+  const { t } = useLocale()
   const logs = (data?.recent_logs as string[] | undefined) ?? []
   if (logs.length === 0) return null
 
   return (
     <div className="mb-4">
       <div className="mb-1.5 flex items-center gap-2">
-        <span className="text-xs font-medium text-text-secondary">Логи, ушедшие в модель</span>
+        <span className="text-xs font-medium text-text-secondary">{t('Логи, ушедшие в модель')}</span>
         <span className="rounded-md bg-surface-tertiary px-[7px] py-0.5 text-[11px] text-text-muted">
-          {logs.length} групп
+          {logs.length} {t('групп')}
         </span>
         <CopyButton text={logs.join('\n')} />
       </div>
@@ -276,13 +283,14 @@ function EnrichmentLogs({ data }: { data: Record<string, unknown> }) {
         })}
       </div>
       <p className="mt-1.5 text-[11px] text-text-muted">
-        Повторы схлопнуты: ×N — сколько раз встретилась одна и та же ошибка.
+        {t('Повторы схлопнуты: ×N — сколько раз встретилась одна и та же ошибка.')}
       </p>
     </div>
   )
 }
 
 function RawViewer({ data, title }: { data: Record<string, unknown>; title: string }) {
+  const { t } = useLocale()
   const [open, setOpen] = useState(true)
   const json = JSON.stringify(data ?? {}, null, 2)
   return (
@@ -296,7 +304,7 @@ function RawViewer({ data, title }: { data: Record<string, unknown>; title: stri
           {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
           {title}
         </button>
-        <CopyButton text={json} label="Копировать JSON" />
+        <CopyButton text={json} label={t('Копировать JSON')} />
       </div>
       {open && (
         <pre className="max-h-[320px] overflow-auto rounded-lg border border-border-default bg-surface-primary p-2.5 font-mono text-[11.5px] text-text-secondary">
@@ -308,6 +316,7 @@ function RawViewer({ data, title }: { data: Record<string, unknown>; title: stri
 }
 
 function Feedback({ incidentId, existing }: { incidentId: string; existing: IncidentDetailType['feedback'] }) {
+  const { t } = useLocale()
   const [helpful, setHelpful] = useState<boolean | null>(null)
   const [comment, setComment] = useState('')
   const mutation = useSubmitFeedback(incidentId)
@@ -315,20 +324,20 @@ function Feedback({ incidentId, existing }: { incidentId: string; existing: Inci
   if (existing || mutation.isSuccess) {
     return (
       <p className="mt-5 border-t border-border-soft pt-4 text-xs text-status-resolved">
-        Спасибо, оценка учтена.
+        {t('Спасибо, оценка учтена.')}
       </p>
     )
   }
 
   return (
     <div className="mt-5 border-t border-border-soft pt-4">
-      <p className="text-xs text-text-secondary">Анализ оказался полезным?</p>
+      <p className="text-xs text-text-secondary">{t('Анализ оказался полезным?')}</p>
       <div className="mt-2 flex gap-2">
         <Button variant={helpful === true ? 'primary' : 'secondary'} size="sm" onClick={() => setHelpful(true)}>
-          <ThumbsUp size={12} /> Да
+          <ThumbsUp size={12} /> {t('Да')}
         </Button>
         <Button variant={helpful === false ? 'danger' : 'secondary'} size="sm" onClick={() => setHelpful(false)}>
-          <ThumbsDown size={12} /> Нет
+          <ThumbsDown size={12} /> {t('Нет')}
         </Button>
       </div>
       {helpful !== null && (
@@ -337,8 +346,8 @@ function Feedback({ incidentId, existing }: { incidentId: string; existing: Inci
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             rows={2}
-            placeholder="Что бы вы изменили? (необязательно)"
-            aria-label="Комментарий к оценке"
+            placeholder={t('Что бы вы изменили? (необязательно)')}
+            aria-label={t('Комментарий к оценке')}
             className="w-full resize-none rounded-lg border border-border-default bg-surface-primary p-2 text-xs outline-none placeholder:text-text-muted focus:border-accent/50"
           />
           <Button
@@ -346,7 +355,7 @@ function Feedback({ incidentId, existing }: { incidentId: string; existing: Inci
             disabled={mutation.isPending}
             onClick={() => mutation.mutate({ helpful, comment: comment || null })}
           >
-            {mutation.isPending ? 'Отправляем…' : 'Отправить'}
+            {mutation.isPending ? t('Отправляем…') : t('Отправить')}
           </Button>
         </div>
       )}
@@ -359,7 +368,7 @@ const recTone: Record<string, string> = {
   fix: 'bg-severity-warning/12 text-severity-warning',
   prevent: 'bg-severity-info/12 text-severity-info',
 }
-const recLabel: Record<string, string> = {
+const recLabel: Record<string, Message> = {
   immediate: 'сейчас',
   fix: 'починить',
   prevent: 'предотвратить',
@@ -379,15 +388,16 @@ function IncidentPanel({ view, active, children }: { view: string; active: boole
 }
 
 export function IncidentDetail() {
+  const { t, formatDate, formatDuration, countOf } = useLocale()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const [tab, setTab] = useState('alerts')
   const [searchParams, setSearchParams] = useSearchParams()
   const views = [
-    { id: 'overview', label: 'Обзор и анализ' },
-    { id: 'investigate', label: 'Расследование' },
-    { id: 'knowledge', label: 'Решения и runbooks' },
-    { id: 'reports', label: 'Отчёты и передача' },
+    { id: 'overview', label: t('Обзор и анализ') },
+    { id: 'investigate', label: t('Расследование') },
+    { id: 'knowledge', label: t('Решения и runbooks') },
+    { id: 'reports', label: t('Отчёты и передача') },
   ]
   const view = views.some(item => item.id === searchParams.get('view')) ? searchParams.get('view')! : 'overview'
   const changeView = (next: string) => setSearchParams(previous => { const params = new URLSearchParams(previous); if (next === 'overview') params.delete('view'); else params.set('view', next); return params })
@@ -405,8 +415,8 @@ export function IncidentDetail() {
     if (!incident || !['active', 'acknowledged'].includes(incident.status)) return
     const tick = () => setElapsed(Math.floor((Date.now() - new Date(incident.created_at).getTime()) / 1000))
     tick()
-    const t = setInterval(tick, 1000)
-    return () => clearInterval(t)
+    const timer = setInterval(tick, 1000)
+    return () => clearInterval(timer)
   }, [incident])
 
   if (isLoading) {
@@ -426,9 +436,9 @@ export function IncidentDetail() {
     return (
       <div className="flex flex-col items-center gap-3 py-20">
         <AlertCircle size={24} className="text-severity-critical" />
-        <p className="text-sm text-text-secondary">Инцидент не найден</p>
+        <p className="text-sm text-text-secondary">{t('Инцидент не найден')}</p>
         <Button variant="secondary" size="sm" onClick={() => navigate('/incidents')}>
-          К списку инцидентов
+          {t('К списку инцидентов')}
         </Button>
       </div>
     )
@@ -441,7 +451,7 @@ export function IncidentDetail() {
     <div>
       <nav className="mb-3 flex items-center gap-1.5 text-xs text-text-muted">
         <Link to="/incidents" className="inline-flex items-center gap-1.5 hover:text-text-primary">
-          <ArrowLeft size={12} /> Инциденты
+          <ArrowLeft size={12} /> {t('Инциденты')}
         </Link>
         <span>/</span>
         <span className="font-mono">{incident.id}</span>
@@ -451,12 +461,12 @@ export function IncidentDetail() {
         <SeverityBadge severity={incident.severity} />
         <StatusBadge status={incident.status} />
         <span className="tnum rounded-md bg-surface-tertiary px-2 py-0.5 text-[11px] text-text-secondary">
-          {duration !== null ? formatDuration(duration) : 'длительность неизвестна'}
+          {duration !== null ? formatDuration(duration) : t('длительность неизвестна')}
         </span>
         {incident.alert_count > 1 && (
           <span className="inline-flex items-center gap-1 rounded-md bg-accent/12 px-2 py-0.5 text-[11px] font-medium text-accent">
             <Layers size={11} />
-            {countOf(incident.alert_count, ['связанный алерт', 'связанных алерта', 'связанных алертов'])}
+            {countOf(incident.alert_count, words.linkedAlert)}
           </span>
         )}
         <div className="ml-auto flex flex-wrap gap-2">
@@ -470,7 +480,7 @@ export function IncidentDetail() {
               setAssignOpen(true)
             }}
           >
-            {incident.assignee ? `Назначен: ${incident.assignee}` : 'Назначить'}
+            {incident.assignee ? t('Назначен: {0}', incident.assignee) : t('Назначить')}
           </Button>
 
           {incident.status !== 'muted' && incident.status !== 'resolved' && (
@@ -480,7 +490,7 @@ export function IncidentDetail() {
               disabled={update.isPending}
               onClick={() => update.mutate({ status: 'muted' })}
             >
-              Заглушить
+              {t('Заглушить')}
             </Button>
           )}
 
@@ -491,13 +501,13 @@ export function IncidentDetail() {
               disabled={update.isPending}
               onClick={() => update.mutate({ status: 'resolved' })}
             >
-              Закрыть
+              {t('Закрыть')}
             </Button>
           )}
 
           {incident.status === 'active' && (
             <Button size="sm" disabled={update.isPending} onClick={() => update.mutate({ status: 'acknowledged' })}>
-              {update.isPending ? 'Сохраняем…' : 'Принять в работу'}
+              {update.isPending ? t('Сохраняем…') : t('Принять в работу')}
             </Button>
           )}
           {incident.status === 'acknowledged' && (
@@ -507,28 +517,28 @@ export function IncidentDetail() {
               disabled={update.isPending}
               onClick={() => update.mutate({ status: 'active' })}
             >
-              Вернуть в активные
+              {t('Вернуть в активные')}
             </Button>
           )}
         </div>
         <h1 className="basis-full break-words text-[23px] leading-snug font-semibold tracking-[-0.025em] sm:text-[27px]">{incident.title}</h1>
       </div>
 
-      {update.isError && !assignOpen && <p role="alert" className="mb-4 rounded-lg border border-severity-critical/30 bg-severity-critical/5 p-4 text-sm">Изменения не сохранены. {update.error.message}</p>}
+      {update.isError && !assignOpen && <p role="alert" className="mb-4 rounded-lg border border-severity-critical/30 bg-severity-critical/5 p-4 text-sm">{t('Изменения не сохранены.')} {update.error.message}</p>}
       <div className="mb-6">
-        <Tabs idPrefix="incident-workspace" panelIdPrefix="incident-panel" label="Рабочие разделы инцидента" tabs={views} active={view} onChange={changeView} />
+        <Tabs idPrefix="incident-workspace" panelIdPrefix="incident-panel" label={t('Рабочие разделы инцидента')} tabs={views} active={view} onChange={changeView} />
       </div>
       <IncidentPanel key={`${incident.id}-overview`} view="overview" active={view === 'overview'}>
       <div className="grid items-start gap-5 xl:grid-cols-2">
         <Card
-          title="Состав инцидента"
+          title={t('Состав инцидента')}
           action={
             <Tabs
-              label="Разделы инцидента"
+              label={t('Разделы инцидента')}
               tabs={[
-                { id: 'alerts', label: 'Алерты', count: incident.alerts?.length ?? incident.alert_count },
-                { id: 'chain', label: 'Цепочка', count: incident.chain?.length ?? 0 },
-                { id: 'logs', label: 'Логи', count: logs.length || undefined },
+                { id: 'alerts', label: t('Алерты'), count: incident.alerts?.length ?? incident.alert_count },
+                { id: 'chain', label: t('Цепочка'), count: incident.chain?.length ?? 0 },
+                { id: 'logs', label: t('Логи'), count: logs.length || undefined },
                 { id: 'raw', label: 'Raw' },
               ]}
               active={tab}
@@ -541,31 +551,31 @@ export function IncidentDetail() {
           {tab === 'logs' && <LogsViewer logs={logs} loading={logsQuery.isLoading} reason={logsQuery.data?.reason} />}
           {tab === 'raw' && (
             <>
-              {!!incident.history_sources?.length && !incident.raw_alert && !incident.enriched_data && <p className="mb-3 text-sm text-text-muted">Состав инцидента изменён. Исходные данные сохранены в истории разборов; обновите контекст для текущего состава.</p>}
+              {!!incident.history_sources?.length && !incident.raw_alert && !incident.enriched_data && <p className="mb-3 text-sm text-text-muted">{t('Состав инцидента изменён. Исходные данные сохранены в истории разборов; обновите контекст для текущего состава.')}</p>}
               <EnrichmentLogs data={incident.enriched_data} />
-              <RawViewer data={incident.raw_alert} title="Исходный алерт" />
-              <RawViewer data={incident.enriched_data} title="Обогащённые данные" />
+              <RawViewer data={incident.raw_alert} title={t('Исходный алерт')} />
+              <RawViewer data={incident.enriched_data} title={t('Обогащённые данные')} />
             </>
           )}
         </Card>
 
         {incident.analysis_mode !== "structured" && <Card
-          title="Анализ AI"
+          title={t('Анализ AI')}
           action={
             <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-text-muted">
               <Bot size={12} />
-              {analysis ? formatDate(analysis.generated_at) : 'ожидание'}
+              {analysis ? formatDate(analysis.generated_at) : t('ожидание')}
             </span>
           }
         >
           {!analysis ? (
             <div className="py-2">
-              <p className="mb-3 text-[13px] text-text-secondary">Анализ пока недоступен. Проверьте состояние обработки и доступность источников.</p>
+              <p className="mb-3 text-[13px] text-text-secondary">{t('Анализ пока недоступен. Проверьте состояние обработки и доступность источников.')}</p>
               <SkeletonText lines={4} />
             </div>
           ) : (
             <>
-              <p className="mb-2 text-xs font-semibold text-text-secondary">Гипотеза о причине</p>
+              <p className="mb-2 text-xs font-semibold text-text-secondary">{t('Гипотеза о причине')}</p>
               <div className="prose-sm text-[13.5px] leading-relaxed [&_a]:text-accent [&_code]:font-mono">
                 <ReactMarkdown>{analysis.root_cause}</ReactMarkdown>
               </div>
@@ -585,13 +595,13 @@ export function IncidentDetail() {
                       style={{ width: `${analysis.confidence}%` }}
                     />
                   </span>
-                  <span className="tnum text-xs font-semibold">самооценка модели (не калибрована): {analysis.confidence}%</span>
+                  <span className="tnum text-xs font-semibold">{t('самооценка модели (не калибрована):')} {analysis.confidence}%</span>
                 </div>
               )}
 
               {analysis.recommendations?.length > 0 && (
                 <>
-                  <p className="mb-2.5 mt-5 text-xs font-semibold text-text-secondary">Что делать</p>
+                  <p className="mb-2.5 mt-5 text-xs font-semibold text-text-secondary">{t('Что делать')}</p>
                   {analysis.recommendations.map((rec, i) => (
                     <div key={i} className="mb-2 rounded-[9px] bg-surface-tertiary p-3">
                       <div className="flex items-center gap-2.5">
@@ -600,7 +610,7 @@ export function IncidentDetail() {
                             recTone[rec.category] ?? recTone.prevent
                           }`}
                         >
-                          {recLabel[rec.category] ?? rec.category}
+                          {recLabel[rec.category] ? t(recLabel[rec.category]) : rec.category}
                         </span>
                         <span className="text-[13.5px] font-semibold">{rec.title}</span>
                       </div>
@@ -619,7 +629,7 @@ export function IncidentDetail() {
               {analysis.discarded_noise && analysis.discarded_noise.length > 0 && (
                 <>
                   <p className="mb-2.5 mt-5 text-xs font-semibold text-text-secondary">
-                    Отброшенный шум · {analysis.discarded_noise.length}
+                    {t('Отброшенный шум ·')} {analysis.discarded_noise.length}
                   </p>
                   <div className="rounded-[9px] border border-border-soft p-3">
                     {analysis.discarded_noise.map((d, i) => (
@@ -634,7 +644,7 @@ export function IncidentDetail() {
 
               {analysis.similar_incidents?.length > 0 && (
                 <>
-                  <p className="mb-2.5 mt-5 text-xs font-semibold text-text-secondary">Похожие инциденты</p>
+                  <p className="mb-2.5 mt-5 text-xs font-semibold text-text-secondary">{t('Похожие инциденты')}</p>
                   {analysis.similar_incidents.map((sim) => (
                     <Link
                       key={sim.id}
@@ -643,7 +653,7 @@ export function IncidentDetail() {
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-[12.5px] font-semibold">{sim.id}</span>
-                        <span className="tnum text-[11.5px] text-accent">{sim.similarity}% совпадение</span>
+                        <span className="tnum text-[11.5px] text-accent">{sim.similarity}{t('% совпадение')}</span>
                       </div>
                       <p className="mt-1 text-xs text-text-muted">
                         {sim.date} · {sim.title} · {sim.resolution}
@@ -663,23 +673,23 @@ export function IncidentDetail() {
       <IncidentLifecycle key={`lifecycle-${incident.id}`} incidentId={incident.id} />
       </IncidentPanel>
       <IncidentPanel key={`${incident.id}-investigate`} view="investigate" active={view === 'investigate'}>
-        <p className="mb-4 text-sm leading-relaxed text-text-secondary">Сопоставьте изменения с симптомами, соберите недостающие данные и проверьте состав группы. Проверки читают только разрешённые ресурсы инцидента.</p>
+        <p className="mb-4 text-sm leading-relaxed text-text-secondary">{t('Сопоставьте изменения с симптомами, соберите недостающие данные и проверьте состав группы. Проверки читают только разрешённые ресурсы инцидента.')}</p>
         <RecentChanges key={incident.id} incidentId={incident.id} />
         <GuidedDiagnostics key={`diagnostics-${incident.id}`} incidentId={incident.id} />
         <DependencyContext key={`dependencies-${incident.id}`} incidentId={incident.id} alerts={incident.alerts || []} />
       </IncidentPanel>
       <IncidentPanel key={`${incident.id}-knowledge`} view="knowledge" active={view === 'knowledge'}>
-        <p className="mb-4 text-sm leading-relaxed text-text-secondary">Сверьте версии и окружение перед применением прошлого решения. Запишите причину только после проверки.</p>
+        <p className="mb-4 text-sm leading-relaxed text-text-secondary">{t('Сверьте версии и окружение перед применением прошлого решения. Запишите причину только после проверки.')}</p>
         <IncidentMemory key={`memory-${incident.id}`} incidentId={incident.id} />
       </IncidentPanel>
       <IncidentPanel key={`${incident.id}-reports`} view="reports" active={view === 'reports'}>
-        <p className="mb-4 text-sm leading-relaxed text-text-secondary">Подготовьте постмортем или передачу смены, проверьте источники и дополните черновик. Генерация сохраняет предыдущие версии.</p>
+        <p className="mb-4 text-sm leading-relaxed text-text-secondary">{t('Подготовьте постмортем или передачу смены, проверьте источники и дополните черновик. Генерация сохраняет предыдущие версии.')}</p>
         <IncidentReports key={`reports-${incident.id}`} incidentId={incident.id} />
       </IncidentPanel>
 
       <Modal
         open={assignOpen}
-        title="Назначить инцидент"
+        title={t('Назначить инцидент')}
         onClose={() => setAssignOpen(false)}
         footer={
           <>
@@ -690,27 +700,27 @@ export function IncidentDetail() {
                 update.mutate({ assignee: assignee.trim() || null }, { onSuccess: () => setAssignOpen(false) })
               }}
             >
-              Сохранить
+              {t('Сохранить')}
             </Button>
             <Button size="sm" variant="secondary" onClick={() => setAssignOpen(false)}>
-              Отмена
+              {t('Отмена')}
             </Button>
           </>
         }
       >
-        {update.isError && <p role="alert" className="mb-3 text-xs text-severity-critical">Назначение не сохранено. {update.error.message}</p>}
+        {update.isError && <p role="alert" className="mb-3 text-xs text-severity-critical">{t('Назначение не сохранено.')} {update.error.message}</p>}
         <Input
-          label="Кто занимается"
+          label={t('Кто занимается')}
           value={assignee}
-          placeholder="имя или ник дежурного"
+          placeholder={t('имя или ник дежурного')}
           onChange={(e) => setAssignee(e.target.value)}
         />
-        <p className="mt-2 text-[11.5px] text-text-muted">Пустое поле снимет назначение.</p>
+        <p className="mt-2 text-[11.5px] text-text-muted">{t('Пустое поле снимет назначение.')}</p>
       </Modal>
 
-      <section aria-label="История и контекст" hidden={view !== 'overview'}>
+      <section aria-label={t('История и контекст')} hidden={view !== 'overview'}>
       {incident.history && incident.history.length > 0 && (
-        <Card className="mt-3.5" title="Что делали с инцидентом">
+        <Card className="mt-3.5" title={t('Что делали с инцидентом')}>
           <div className="space-y-1.5">
             {[...incident.history].reverse().map((h, i) => (
               <div key={i} className="flex flex-wrap items-baseline gap-2 text-[12.5px]">
@@ -718,7 +728,7 @@ export function IncidentDetail() {
                 <StatusBadge status={h.status} />
                 <span className="text-text-secondary">
                   {h.by}
-                  {h.assignee ? ` · назначен на ${h.assignee}` : ''}
+                  {h.assignee ? ' ' + t('· назначен на {0}', h.assignee) : ''}
                 </span>
               </div>
             ))}
@@ -730,10 +740,10 @@ export function IncidentDetail() {
         <div className="mt-3.5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { k: 'Namespace', v: context.namespace, s: null },
-            { k: 'Под', v: context.pod, s: context.pod_status },
-            { k: 'Нода', v: context.node, s: [context.node_ram, context.node_cpu].filter(Boolean).join(' · ') },
+            { k: t('Под'), v: context.pod, s: context.pod_status },
+            { k: t('Нода'), v: context.node, s: [context.node_ram, context.node_cpu].filter(Boolean).join(' · ') },
             {
-              k: 'Последний деплой',
+              k: t('Последний деплой'),
               v: context.last_deploy_version,
               s: [context.last_deploy_at && formatDate(context.last_deploy_at), context.last_deploy_source]
                 .filter(Boolean)

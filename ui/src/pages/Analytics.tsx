@@ -1,3 +1,4 @@
+import { useLocale } from '@/i18n/LocaleProvider'
 import { useTheme } from '@/components/ThemeProvider'
 import { useState } from 'react'
 import {
@@ -15,7 +16,7 @@ const PERIODS = [
   { id: '7d', label: '7 дней' },
   { id: '30d', label: '30 дней' },
   { id: '90d', label: '90 дней' },
-]
+] as const
 
 /** Один ряд, одна ось, одна единица измерения. */
 function TrendChart({
@@ -33,11 +34,12 @@ function TrendChart({
   unit: string
   color: string
 }) {
+  const { t } = useLocale()
   const points = data.filter((d) => d[dataKey] !== undefined)
   if (points.length === 0) {
     return (
       <Card title={title} action={<span className="text-xs text-text-muted">{hint}</span>}>
-        <p className="py-8 text-center text-[13px] text-text-muted">Пока нет данных за этот период</p>
+        <p className="py-8 text-center text-[13px] text-text-muted">{t('Пока нет данных за этот период')}</p>
       </Card>
     )
   }
@@ -80,6 +82,7 @@ function TrendChart({
 }
 
 export function Analytics() {
+  const { t } = useLocale()
   useTheme()
   const [period, setPeriod] = useState('30d')
   const { data: summary, isLoading, isError } = useAnalyticsSummary(period)
@@ -87,21 +90,21 @@ export function Analytics() {
   const { data: quality } = useAnalyticsQuality(period)
   const { data: topSources = [] } = useTopSources(period)
 
-  const metricValue = (value: number | null | undefined, divisor = 60) => value == null ? 'неизвестно' : `${Math.round(value / divisor)} ${divisor === 60 ? 'мин' : 'с'}`
+  const metricValue = (value: number | null | undefined, divisor = 60) => value == null ? t('неизвестно') : `${Math.round(value / divisor)} ${divisor === 60 ? t('мин') : t('с')}`
   const kpis = summary ? [
-    {label: 'Инцидентов в выборке', value: `${summary.noise_after}`, hint: summary.bounded ? 'выборка ограничена 1000' : 'за выбранный период'},
-    {label: 'Обработка AI', value: metricValue(summary.analysis?.mean_seconds, 1), hint: `версий: ${summary.analysis?.samples ?? 0}; отсутствует: ${summary.analysis?.missing ?? 0}`},
-    {label: 'Проверенное восстановление', value: metricValue(summary.verified_recovery?.mean_seconds), hint: `подтверждений: ${summary.verified_recovery?.samples ?? 0}; отсутствует: ${summary.verified_recovery?.missing ?? 0}`},
-    {label: 'Административное закрытие', value: metricValue(summary.administrative_closure?.mean_seconds), hint: `событий: ${summary.administrative_closure?.samples ?? 0}; от получения алерта`},
-    {label: 'Принятие в работу', value: metricValue(summary.acknowledgement?.mean_seconds), hint: `событий: ${summary.acknowledgement?.samples ?? 0}; от получения алерта`},
+    {label: t('Инцидентов в выборке'), value: `${summary.noise_after}`, hint: summary.bounded ? t('выборка ограничена 1000') : t('за выбранный период')},
+    {label: t('Обработка AI'), value: metricValue(summary.analysis?.mean_seconds, 1), hint: t('версий: {0}; отсутствует: {1}', summary.analysis?.samples ?? 0, summary.analysis?.missing ?? 0)},
+    {label: t('Проверенное восстановление'), value: metricValue(summary.verified_recovery?.mean_seconds), hint: t('подтверждений: {0}; отсутствует: {1}', summary.verified_recovery?.samples ?? 0, summary.verified_recovery?.missing ?? 0)},
+    {label: t('Административное закрытие'), value: metricValue(summary.administrative_closure?.mean_seconds), hint: t('событий: {0}; от получения алерта', summary.administrative_closure?.samples ?? 0)},
+    {label: t('Принятие в работу'), value: metricValue(summary.acknowledgement?.mean_seconds), hint: t('событий: {0}; от получения алерта', summary.acknowledgement?.samples ?? 0)},
   ] : []
 
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-[-0.02em]">Аналитика</h1>
-          <p className="mt-0.5 text-[13px] text-text-muted">Поток алертов, шумные источники и качество разбора</p>
+          <h1 className="text-[22px] font-semibold tracking-[-0.02em]">{t('Аналитика')}</h1>
+          <p className="mt-0.5 text-[13px] text-text-muted">{t('Поток алертов, шумные источники и качество разбора')}</p>
         </div>
         <div className="flex gap-1.5">
           {PERIODS.map((p) => (
@@ -114,18 +117,18 @@ export function Analytics() {
                   : 'border-border-default bg-surface-secondary text-text-secondary hover:text-text-primary'
               }`}
             >
-              {p.label}
+              {t(p.label)}
             </button>
           ))}
         </div>
       </div>
 
-      {isError ? <p role="alert">Аналитика недоступна или доступ запрещён.</p> : isLoading ? (
+      {isError ? <p role="alert">{t('Аналитика недоступна или доступ запрещён.')}</p> : isLoading ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[104px] rounded-[10px]" />)}
         </div>
       ) : !summary ? (
-        <EmptyState title="Данных пока нет" description="Аналитика появится, когда накопится история инцидентов" />
+        <EmptyState title={t('Данных пока нет')} description={t('Аналитика появится, когда накопится история инцидентов')} />
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {kpis.map((kpi) => (
@@ -143,19 +146,19 @@ export function Analytics() {
       {mttr && mttr.data?.length > 0 && (
         <div className="mt-3.5 grid items-start gap-3.5 lg:grid-cols-2">
           <TrendChart
-            title="Время до разбора"
-            hint="от начала до завершения обработки AI"
+            title={t('Время до разбора')}
+            hint={t('от начала до завершения обработки AI')}
             data={mttr.data}
             dataKey="analysis_sec"
-            unit=" с"
+            unit= {t('с')}
             color={chartColors.accent}
           />
           <TrendChart
-            title="Время до закрытия"
-            hint="от получения алерта до административного закрытия"
+            title={t('Время до закрытия')}
+            hint={t('от получения алерта до административного закрытия')}
             data={mttr.data}
             dataKey="close_min"
-            unit=" мин"
+            unit= {t('мин')}
             color={chartColors.info}
           />
         </div>
@@ -163,7 +166,7 @@ export function Analytics() {
 
       <div className="mt-3.5 grid items-start gap-3.5 lg:grid-cols-2">
         {topSources.length > 0 && (
-          <Card title="Самые шумные источники">
+          <Card title={t('Самые шумные источники')}>
             <ResponsiveContainer width="100%" height={250}>
               <BarChart data={topSources} layout="vertical" margin={{ top: 0, right: 12, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke={chartColors.grid} horizontal={false} />
@@ -177,37 +180,37 @@ export function Analytics() {
                   width={112}
                 />
                 <ReTooltip contentStyle={tooltipStyle} cursor={{ fill: chartColors.surface, opacity: 0.4 }} />
-                <Bar dataKey="count" name="Алертов" fill={chartColors.info} radius={[0, 4, 4, 0]} />
+                <Bar dataKey="count" name={t('Алертов')} fill={chartColors.info} radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </Card>
         )}
 
         {quality && (
-          <Card title="Качество анализа">
+          <Card title={t('Качество анализа')}>
             {(quality.feedback_samples ?? 0) < 10 ? (
               <p className="py-6 text-center text-[13px] text-text-muted">
-                Пока мало оценок — нужно хотя бы 10, сейчас {quality.feedback_samples ?? 0}
+                {t('Пока мало оценок — нужно хотя бы 10, сейчас')} {quality.feedback_samples ?? 0}
               </p>
             ) : (
               <>
                 <div className="grid grid-cols-3 gap-3">
                   {[
-                    { v: quality.helpful_pct, l: 'полезен', c: 'text-status-resolved' },
-                    { v: quality.not_helpful_pct, l: 'бесполезен', c: 'text-severity-critical' },
-                    { v: quality.edited_pct, l: 'правили', c: 'text-severity-warning' },
+                    { v: quality.helpful_pct, l: t('полезен'), c: 'text-status-resolved' },
+                    { v: quality.not_helpful_pct, l: t('бесполезен'), c: 'text-severity-critical' },
+                    { v: quality.edited_pct, l: t('правили'), c: 'text-severity-warning' },
                   ].map((x) => (
                     <div key={x.l}>
-                      <p className={`tnum text-xl font-semibold ${x.c}`}>{x.v == null ? 'неизвестно' : `${x.v}%`}</p>
+                      <p className={`tnum text-xl font-semibold ${x.c}`}>{x.v == null ? t('неизвестно') : `${x.v}%`}</p>
                       <p className="mt-0.5 text-[11px] text-text-muted">{x.l}</p>
                     </div>
                   ))}
                 </div>
                 <dl className="mt-4 space-y-2 border-t border-border-soft pt-3 text-xs">
                   {[
-                    ['Средняя уверенность', quality.avg_confidence == null ? 'неизвестно' : `${quality.avg_confidence}%`],
-                    ['Время до анализа', quality.avg_response_time_sec == null ? 'неизвестно' : `${quality.avg_response_time_sec} с`],
-                    ['Всего разборов', `${quality.total_analyses}`],
+                    [t('Средняя уверенность'), quality.avg_confidence == null ? t('неизвестно') : `${quality.avg_confidence}%`],
+                    [t('Время до анализа'), quality.avg_response_time_sec == null ? t('неизвестно') : t('{0} с', quality.avg_response_time_sec)],
+                    [t('Всего разборов'), `${quality.total_analyses}`],
                   ].map(([k, v]) => (
                     <div key={k} className="flex justify-between">
                       <dt className="text-text-secondary">{k}</dt>

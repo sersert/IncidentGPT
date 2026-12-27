@@ -177,3 +177,54 @@ for (const saved of [null, 'light'] as const) {
     await expect(page.locator('#root')).toBeEmpty()
   })
 }
+
+test('switching languages preserves filters, incident evidence and unsaved drafts', async ({ page, apiFixture }) => {
+  await page.goto('/incidents?status=active')
+  await page.getByRole('button', { name: 'EN', exact: true }).click()
+  await expect(page).toHaveTitle('Incidents · IncidentGPT')
+  await expect(page).toHaveURL('/incidents?status=active')
+  const row = page.getByRole('link').filter({ hasText: incident.id })
+  await expect(row.getByText('Active', { exact: true })).toBeVisible()
+  await expect(row).toContainText(incident.analysis_summary!)
+  await expect(page.getByText(`${incident.alert_count} alerts`, { exact: true })).toBeVisible()
+  await page.getByText(incident.title).click()
+  await expect(page.getByText(`${incident.alert_count} linked alerts`)).toBeVisible()
+  await expect(page.locator('code').filter({ hasText: 'processPayment()' })).toBeVisible()
+  await page.getByRole('tab', { name: 'Investigation', exact: true }).click()
+  await page.getByLabel('Question or reason for checking').fill('Проверить deploy')
+  const url = page.url()
+  const sessionRequests = () => apiFixture.requests.filter(path => path.includes('/auth/session')).length
+  const beforeSwitch = sessionRequests()
+  await page.getByRole('button', { name: 'RU', exact: true }).click()
+  await expect(page).toHaveURL(url)
+  await expect(page.getByLabel('Вопрос или причина проверки')).toHaveValue('Проверить deploy')
+  expect(sessionRequests()).toBe(beforeSwitch)
+  expect(apiFixture.patches).toEqual([])
+  await page.reload()
+  await expect(page.getByRole('tab', { name: 'Расследование', selected: true })).toBeVisible()
+})
+
+test('localizes field labels and durations while keeping values from the API', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-02-19T14:43:00Z'))
+  await page.route('**/api/v1/dashboard/active*', route => route.fulfill({
+    json: [{ ...incident, created_at: '2026-02-19T14:22:00Z', alert_count: 1 }],
+  }))
+  await page.route('**/api/v1/settings/integrations', route => route.fulfill({
+    json: [{
+      type: 'metrics', name: 'Метрики', category: 'data_source', status: 'connected',
+      config: { username: 'Логи' },
+      fields: [{ key: 'username', kind: 'text', label: 'Пользователь' }],
+    }],
+  }))
+  await page.goto('/')
+  const row = page.getByRole('link').filter({ hasText: incident.id })
+  await expect(row).toHaveAccessibleName(/1 алерт /)
+  await page.getByRole('button', { name: 'EN', exact: true }).click()
+  await expect(row).toHaveAccessibleName(/1 alert /)
+  await expect(row).toHaveAccessibleName(/21 minutes ago/)
+  await expect(page.getByText('21 min', { exact: true })).toBeVisible()
+  await page.goto('/settings/integrations')
+  await expect(page.getByText('Metrics', { exact: true }).filter({ visible: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Configure', exact: true }).click()
+  await expect(page.getByRole('dialog').getByLabel('Username')).toHaveValue('Логи')
+})

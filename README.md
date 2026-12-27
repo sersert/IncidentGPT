@@ -18,7 +18,7 @@ cd IncidentGPT
 docker compose -p incidentgpt-login-preview -f deploy/login-preview.compose.yaml up -d --build
 ```
 
-Open [127.0.0.1:8186](http://127.0.0.1:8186) and sign in as `preview-operator` with `preview-only-password`. This local preview runs the UI, backend and Redis. The queue starts empty and model requests are off.
+Open [127.0.0.1:8186](http://127.0.0.1:8186), select **EN** in the header and sign in as `preview-operator` with `preview-only-password`. This local preview runs the UI, backend and Redis. The queue starts empty and model requests are off.
 
 Stop the preview when you finish.
 
@@ -30,9 +30,9 @@ docker compose -p incidentgpt-login-preview -f deploy/login-preview.compose.yaml
 
 A container restarts, the deployment loses two replicas and HTTP 5xx responses increase. Start with the [container’s last exit reason](website/docs/en/runbooks.md#kubepodcrashlooping). Then check [replica readiness](website/docs/en/runbooks.md#kubedeploymentreplicasmismatch) and [the error rate under load](website/docs/en/runbooks.md#http5xxratehigh). IncidentGPT does not run the suggested commands.
 
-![Example incident with three alerts for payment-svc beside a draft analysis and a suggested memory check](website/public/images/incident.webp)
+![Example incident with three alerts for payment-svc beside a draft analysis and a suggested memory check](website/public/images/incident-en.webp)
 
-*The operator UI is in Russian. This screenshot uses sample data.*
+*Sample incident in the English UI. [View the same incident in Russian](website/public/images/incident.webp).*
 
 [Link alerts to runbooks or show the instructions in the incident](website/docs/en/cookbook.md). The sample ConfigMaps include all three checks in [English](docs/examples/runbooks.en.yaml) and [Russian](docs/examples/runbooks.ru.yaml).
 

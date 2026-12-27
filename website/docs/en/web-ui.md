@@ -1,20 +1,22 @@
 # Investigate an incident
 
-Follow a container restart from the on-call dashboard to the incident record. The screenshots show the Russian interface with sample data.
+Follow a container restart from the on-call dashboard to the incident record. The screenshots use sample data.
+
+Select **EN** in the header to switch from Russian to English. Switching languages keeps your filters and unsaved drafts. Incident text, logs and model responses stay in their original language.
 
 ## Find the incident <!-- components -->
 
 The dashboard shows up to ten active incidents. Open the full queue at `/incidents` to search by title or analysis and filter by severity. The URL keeps your filters when you share it.
 
-![Dashboard showing two active incidents, including a critical payment-svc alert](../../public/images/dashboard.webp)
+![Dashboard showing two active incidents, including a critical payment-svc alert](../../public/images/dashboard-en.webp)
 
-Open `KubePodCrashLooping · payment-svc`. If you’re taking the incident, select **Принять в работу** (acknowledge). Use **Назначить** (assign) to record the owner.
+Open `KubePodCrashLooping · payment-svc`. If you’re taking the incident, select **Acknowledge**. Use **Assign** to record the owner.
 
 ## Check the alerts <!-- alerts-vs-incidents -->
 
 In this example, the container restarted, only one of three replicas was ready and HTTP 5xx responses increased. The left panel lists the alerts. The right panel shows the model’s explanation.
 
-![Incident with three alerts and a suggested check for a container memory limit](../../public/images/incident.webp)
+![Incident with three alerts and a suggested check for a container memory limit](../../public/images/incident-en.webp)
 
 Check the pod’s last termination reason. If it says `OOMKilled`, compare memory usage with the container limit just before the restart. A restart alone cannot tell you whether the process leaked memory.
 
@@ -24,10 +26,10 @@ Follow the [restart checks](runbooks.md#kubepodcrashlooping) to distinguish a me
 
 | View | What to do |
 | --- | --- |
-| Overview | Compare the draft with alerts, events and logs. |
-| `?view=investigate` | Check deployment times and run the permitted read-only diagnostics. |
-| `?view=knowledge` | Compare previous resolutions with the current version and environment. |
-| `?view=reports` | Save a handoff with the impact, next check and owner. |
+| Overview and analysis | Compare the draft with alerts, events and logs. |
+| Investigation | Check deployment times and run the permitted read-only diagnostics. |
+| Resolutions and runbooks | Compare previous resolutions with the current version and environment. |
+| Reports and handoff | Save a handoff with the impact, next check and owner. |
 
 Investigation tools and reports require separate configuration. Save edits before reloading. You can share a view by copying its URL.
 

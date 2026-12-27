@@ -1,3 +1,5 @@
+import { useLocale } from '@/i18n/LocaleProvider'
+import type { Message } from '@/i18n/en'
 import { useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
@@ -17,7 +19,7 @@ const sections = [
   { id: 'llm', label: 'Модель', icon: Cpu },
   { id: 'integrations', label: 'Интеграции', icon: Plug },
   { id: 'output', label: 'Формат ответа', icon: Eye },
-]
+] as const
 
 function StatusLine({ label, value }: { label: string; value: ReactNode }) {
   return (
@@ -29,6 +31,7 @@ function StatusLine({ label, value }: { label: string; value: ReactNode }) {
 }
 
 function LLMSection() {
+  const { t } = useLocale()
   const { data, isLoading } = useQuery({ queryKey: ['settings', 'llm'], queryFn: () => api.getLLMStatus() })
   const [result, setResult] = useState<{ success: boolean; model?: string; latency_ms: number; error?: string } | null>(
     null,
@@ -44,40 +47,38 @@ function LLMSection() {
       <div className="flex gap-2.5 rounded-[10px] border border-border-default bg-surface-secondary px-4 py-3">
         <Info size={15} className="mt-0.5 shrink-0 text-text-muted" />
         <p className="text-[12.5px] text-text-secondary">
-          Моделью управляет <span className="font-medium text-text-primary">{data.managed_by}</span> — значения берутся
-          из его окружения. Чтобы сменить модель или лимит токенов, поправь values ai-worker и передеплой его;
-          из интерфейса это не меняется.
+          {t('Моделью управляет')} <span className="font-medium text-text-primary">{data.managed_by}</span>{t(' — значения берутся из его окружения. Чтобы сменить модель или лимит токенов, поправь values ai-worker и передеплой его; из интерфейса это не меняется.')}
         </p>
       </div>
 
-      <Card title="Текущая конфигурация">
+      <Card title={t('Текущая конфигурация')}>
         {!data.reachable ? (
           <div className="flex items-center gap-2 py-2 text-[13px] text-severity-critical">
             <AlertCircle size={15} />
-            Нет связи с ai-worker{data.error ? `: ${data.error}` : ''}
+            {t('Нет связи с ai-worker')}{data.error ? `: ${data.error}` : ''}
           </div>
         ) : (
           <dl className="divide-y divide-border-soft">
-            <StatusLine label="Модель" value={<span className="font-mono">{data.model || '—'}</span>} />
-            <StatusLine label="Максимум токенов" value={data.max_tokens ?? '—'} />
-            <StatusLine label="Таймаут запроса" value={<span className="font-mono">{data.timeout || '—'}</span>} />
+            <StatusLine label={t('Модель')} value={<span className="font-mono">{data.model || '—'}</span>} />
+            <StatusLine label={t('Максимум токенов')} value={data.max_tokens ?? '—'} />
+            <StatusLine label={t('Таймаут запроса')} value={<span className="font-mono">{data.timeout || '—'}</span>} />
             <StatusLine
-              label="Endpoint задан"
-              value={data.base_url_configured ? 'да' : <span className="text-severity-warning">нет</span>}
+              label={t('Endpoint задан')}
+              value={data.base_url_configured ? t('да') : <span className="text-severity-warning">{t('нет')}</span>}
             />
-            <StatusLine label="Активных запросов к модели" value={data.active_llm_slots ?? 0} />
+            <StatusLine label={t('Активных запросов к модели')} value={data.active_llm_slots ?? 0} />
           </dl>
         )}
       </Card>
 
-      <Card title="Доставка в Telegram">
+      <Card title={t('Доставка в Telegram')}>
         <dl className="divide-y divide-border-soft">
           <StatusLine
-            label="Канал настроен"
-            value={data.telegram_channel_configured ? 'да' : <span className="text-severity-warning">нет</span>}
+            label={t('Канал настроен')}
+            value={data.telegram_channel_configured ? t('да') : <span className="text-severity-warning">{t('нет')}</span>}
           />
           <StatusLine
-            label="Формат разметки"
+            label={t('Формат разметки')}
             value={<span className="font-mono">{data.telegram_parse_mode || '—'}</span>}
           />
         </dl>
@@ -86,13 +87,13 @@ function LLMSection() {
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" disabled={test.isPending} onClick={() => test.mutate()}>
           {test.isPending && <Loader2 size={13} className="animate-spin" />}
-          Проверить ai-worker
+          {t('Проверить ai-worker')}
         </Button>
         {result && (
           <span className={`text-xs ${result.success ? 'text-status-resolved' : 'text-severity-critical'}`}>
             {result.success
-              ? `Ответ получен за ${result.latency_ms} мс${result.model ? ` · ${result.model}` : ''}`
-              : `Ошибка: ${result.error}`}
+              ? t('Ответ получен за {0} мс{1}', result.latency_ms, result.model ? ` · ${result.model}` : '')
+              : t('Ошибка: {0}', result.error)}
           </span>
         )}
       </div>
@@ -100,7 +101,7 @@ function LLMSection() {
   )
 }
 
-const statusText: Record<string, string> = {
+const statusText: Record<string, Message> = {
   connected: 'подключено',
   disconnected: 'нет связи',
   not_configured: 'не настроено',
@@ -112,10 +113,15 @@ const statusDot: Record<string, string> = {
 }
 
 function IntegrationCard({ integration }: { integration: Integration }) {
+  const { t, apiLabel, language } = useLocale()
   const qc = useQueryClient()
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState<Record<string, string>>(integration.config)
   const [test, setTest] = useState<IntegrationTestResult | null>(null)
+
+  const testMessage = test?.success && language === 'en'
+    ? t('Ответ получен за {0} мс{1}', test.latency_ms, '')
+    : test?.message
 
   const save = useMutation({
     mutationFn: () => api.saveIntegration(integration.type, form),
@@ -137,7 +143,7 @@ function IntegrationCard({ integration }: { integration: Integration }) {
     <Card>
       <div className="flex items-center justify-between gap-3">
         <span className="flex items-baseline gap-2">
-          <span className="text-[13.5px] font-semibold">{integration.name}</span>
+          <span className="text-[13.5px] font-semibold">{apiLabel(integration.name)}</span>
           {/* Тип важнее названия продукта: по нему видно, каким API мы ходим. */}
           {integration.config?.kind && (
             <span className="font-mono text-[11px] text-text-muted">{integration.config.kind}</span>
@@ -145,7 +151,7 @@ function IntegrationCard({ integration }: { integration: Integration }) {
         </span>
         <span className="flex items-center gap-1.5 text-[11.5px] text-text-secondary">
           <span className={`h-1.5 w-1.5 rounded-full ${statusDot[integration.status]}`} />
-          {statusText[integration.status]}
+          {t(statusText[integration.status])}
         </span>
       </div>
 
@@ -159,8 +165,8 @@ function IntegrationCard({ integration }: { integration: Integration }) {
         <dl className="mt-2 space-y-1">
           {Object.entries(integration.info).map(([k, v]) => (
             <div key={k} className="flex items-baseline justify-between gap-3 text-[11.5px]">
-              <dt className="text-text-muted">{k}</dt>
-              <dd className="truncate font-mono text-text-secondary">{v}</dd>
+              <dt className="text-text-muted">{apiLabel(k)}</dt>
+              <dd className="truncate font-mono text-text-secondary">{k === 'Канал настроен' || k === 'Состояние' ? apiLabel(v) : v}</dd>
             </div>
           ))}
         </dl>
@@ -178,42 +184,42 @@ function IntegrationCard({ integration }: { integration: Integration }) {
               setOpen(true)
             }}
           >
-            Настроить
+            {t('Настроить')}
           </Button>
         ) : (
-          <span className="text-[11.5px] text-text-muted">настраивается вне интерфейса</span>
+          <span className="text-[11.5px] text-text-muted">{t('настраивается вне интерфейса')}</span>
         )}
         <Button size="sm" variant="ghost" disabled={runTest.isPending} onClick={() => runTest.mutate()}>
           {runTest.isPending && <Loader2 size={11} className="animate-spin" />}
-          Проверить
+          {t('Проверить')}
         </Button>
         {test && (
           <span
             className={`min-w-0 flex-1 truncate text-[11.5px] ${
               test.success ? 'text-status-resolved' : 'text-severity-critical'
             }`}
-            title={test.message}
+            title={testMessage}
           >
             {test.success && <Check size={11} className="mb-0.5 mr-1 inline" />}
-            {test.message}
+            {testMessage}
           </span>
         )}
       </div>
 
       <Modal
         open={open}
-        title={integration.name}
+        title={apiLabel(integration.name)}
         onClose={() => setOpen(false)}
         footer={
           <>
             <Button size="sm" disabled={save.isPending} onClick={() => save.mutate()}>
               {save.isPending && <Loader2 size={11} className="animate-spin" />}
-              Сохранить
+              {t('Сохранить')}
             </Button>
             <Button size="sm" variant="secondary" onClick={() => setOpen(false)}>
-              Отмена
+              {t('Отмена')}
             </Button>
-            {save.isError && <span className="text-[11.5px] text-severity-critical">Не удалось сохранить</span>}
+            {save.isError && <span className="text-[11.5px] text-severity-critical">{t('Не удалось сохранить')}</span>}
           </>
         }
       >
@@ -222,7 +228,7 @@ function IntegrationCard({ integration }: { integration: Integration }) {
             f.kind === 'select' ? (
               <Select
                 key={f.key}
-                label={f.required ? `${f.label} *` : f.label}
+                label={f.required ? `${apiLabel(f.label)} *` : apiLabel(f.label)}
                 value={form[f.key] ?? ''}
                 onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
                 options={(f.options ?? []).map((o) => ({ value: o.value, label: o.label }))}
@@ -230,17 +236,17 @@ function IntegrationCard({ integration }: { integration: Integration }) {
             ) : (
               <Input
                 key={f.key}
-                label={f.required ? `${f.label} *` : f.label}
+                label={f.required ? `${apiLabel(f.label)} *` : apiLabel(f.label)}
                 type={f.kind === 'password' ? 'password' : f.kind === 'number' ? 'number' : 'text'}
                 value={form[f.key] ?? ''}
-                placeholder={f.hint}
+                placeholder={f.hint && apiLabel(f.hint)}
                 onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
               />
             ),
           )}
           {integration.fields?.some((f) => f.kind === 'password') && (
             <p className="text-[11.5px] text-text-muted">
-              Секреты показаны маской. Оставь поле как есть, чтобы сохранить прежнее значение.
+              {t('Секреты показаны маской. Оставь поле как есть, чтобы сохранить прежнее значение.')}
             </p>
           )}
         </div>
@@ -250,11 +256,12 @@ function IntegrationCard({ integration }: { integration: Integration }) {
 }
 
 function IntegrationsSection() {
+  const { t } = useLocale()
   const { data: integrations = [], isLoading } = useIntegrations()
 
   if (isLoading) return <Skeleton className="h-48 rounded-[10px]" />
 
-  const groups: [string, Integration[]][] = [
+  const groups: [Message, Integration[]][] = [
     ['Источники данных', integrations.filter((i) => i.category === 'data_source')],
     ['Каналы доставки', integrations.filter((i) => i.category === 'output_channel')],
   ]
@@ -263,12 +270,12 @@ function IntegrationsSection() {
     <div className="space-y-5">
       {groups.map(([title, items]) => (
         <div key={title}>
-          <h3 className="mb-2.5 text-[13px] font-semibold text-text-secondary">{title}</h3>
+          <h3 className="mb-2.5 text-[13px] font-semibold text-text-secondary">{t(title)}</h3>
           <div className="grid gap-2.5 sm:grid-cols-2">
             {items.map((intg) => (
               <IntegrationCard key={intg.type} integration={intg} />
             ))}
-            {items.length === 0 && <p className="text-xs text-text-muted">Ничего не подключено</p>}
+            {items.length === 0 && <p className="text-xs text-text-muted">{t('Ничего не подключено')}</p>}
           </div>
         </div>
       ))}
@@ -277,17 +284,18 @@ function IntegrationsSection() {
 }
 
 function OutputSection() {
+  const { t } = useLocale()
   const [mode, setMode] = useState('standard')
   const modes = [
-    { id: 'brief', label: 'Кратко', hint: '2–3 предложения: первопричина и одна рекомендация' },
-    { id: 'standard', label: 'Стандартно', hint: 'Полный разбор с рекомендациями и похожими инцидентами' },
-    { id: 'expert', label: 'Экспертно', hint: 'Максимум деталей, технический язык, готовые команды' },
+    { id: 'brief', label: t('Кратко'), hint: t('2–3 предложения: первопричина и одна рекомендация') },
+    { id: 'standard', label: t('Стандартно'), hint: t('Полный разбор с рекомендациями и похожими инцидентами') },
+    { id: 'expert', label: t('Экспертно'), hint: t('Максимум деталей, технический язык, готовые команды') },
   ]
   return (
-    <Card title="Формат ответа">
+    <Card title={t('Формат ответа')}>
       <div className="mb-3 flex gap-2.5 text-[12.5px] text-text-secondary">
         <Info size={15} className="mt-0.5 shrink-0 text-text-muted" />
-        Пока не применяется: формат разбора задаётся промптом в ai-worker.
+        {t('Пока не применяется: формат разбора задаётся промптом в ai-worker.')}
       </div>
       <div className="space-y-3">
         {modes.map((m) => (
@@ -317,6 +325,7 @@ const sectionComponents: Record<string, () => ReactElement> = {
 }
 
 export function Settings() {
+  const { t } = useLocale()
   const { section } = useParams()
   const navigate = useNavigate()
   const active = section && sectionComponents[section] ? section : 'llm'
@@ -324,7 +333,7 @@ export function Settings() {
 
   return (
     <div>
-      <h1 className="mb-5 text-[22px] font-semibold tracking-[-0.02em]">Настройки</h1>
+      <h1 className="mb-5 text-[22px] font-semibold tracking-[-0.02em]">{t('Настройки')}</h1>
       <div className="flex flex-col gap-5 lg:flex-row">
         <nav className="flex shrink-0 gap-1 overflow-x-auto lg:w-48 lg:flex-col">
           {sections.map((s) => (
@@ -338,7 +347,7 @@ export function Settings() {
               }`}
             >
               <s.icon size={14} strokeWidth={1.9} />
-              {s.label}
+              {t(s.label)}
             </button>
           ))}
         </nav>
