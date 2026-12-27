@@ -37,7 +37,11 @@ Wait for the initial Telegram notification, then look for `IncidentGPTPreview` i
 
 ## Check grouping <!-- cascade -->
 
-The following example sends three distinct alerts for `payment-svc` in the `payments` namespace.
+The first alert starts a 40-second timer with the default Helm settings. In the diagram, two more alerts arrive after 12 and 29 seconds. Neither restarts the timer.
+
+![The enricher sends three alerts from the payments namespace together 40 seconds after the first arrival.](../../public/images/grouping.svg)
+
+The loop sends all three alerts for `payment-svc` back to back. You can run it without waiting between alerts.
 
 ```bash
 for name in KubePodCrashLooping KubeDeploymentReplicasMismatch HTTP5xxRateHigh; do

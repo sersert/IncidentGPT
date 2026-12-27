@@ -30,7 +30,11 @@ docker compose -p incidentgpt-login-preview -f deploy/login-preview.compose.yaml
 
 ## Investigate an alert
 
-A container restarts, the deployment loses two replicas and HTTP 5xx responses increase. Start with the [container’s last exit reason](website/docs/en/runbooks.md#kubepodcrashlooping). Then check [replica readiness](website/docs/en/runbooks.md#kubedeploymentreplicasmismatch) and [the error rate under load](website/docs/en/runbooks.md#http5xxratehigh). IncidentGPT does not run the suggested commands.
+A container restarts, the deployment loses two replicas and HTTP 5xx responses increase. In this example the first alert starts a 40-second timer. The next two alerts join the group without restarting the timer.
+
+![Three alerts in payments arrive at 0, 12 and 29 seconds. The enricher sends the group at 40 seconds.](website/public/images/grouping.svg)
+
+Start with the [container’s last exit reason](website/docs/en/runbooks.md#kubepodcrashlooping). Then check [replica readiness](website/docs/en/runbooks.md#kubedeploymentreplicasmismatch) and [the error rate under load](website/docs/en/runbooks.md#http5xxratehigh). IncidentGPT does not run the suggested commands.
 
 ![Example incident with three alerts for payment-svc beside a draft analysis and a suggested memory check](website/public/images/incident-en.webp)
 
@@ -43,6 +47,10 @@ A container restarts, the deployment loses two replicas and HTTP 5xx responses i
 1. [Build the images and install with Helm](website/docs/en/installation.md). Use a test [Telegram channel](docs/telegram-setup.en.md) and a separate provider key.
 2. [Send a test alert](website/docs/en/examples.md). Check the incident in the UI and the notification in Telegram before routing real alerts.
 3. [Attach log excerpts](website/docs/en/logs.md) if you run OpenSearch or Elasticsearch. Review [what the sanitizer masks](docs/security/data-sanitizer-en.md) before sending data outside the cluster.
+
+With log collection enabled, the enricher skips `INFO` and groups repeated messages from the same pod. Here, `×3` counts three log entries for a database timeout.
+
+![Five log lines from one pod become two groups. Three errors share a sample, the warning stays separate and the INFO line drops out.](website/public/images/log-excerpt.svg)
 
 ## [Documentation](https://sersert.github.io/IncidentGPT/)
 

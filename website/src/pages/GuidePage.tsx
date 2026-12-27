@@ -2,6 +2,7 @@ import { Fragment, isValidElement } from "react";
 import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { CodeBlock } from "../components/CodeBlock";
+import { MotionDiagram } from "../components/MotionDiagram";
 import { guideLink, type Guide } from "../data/guides";
 import type { Language, Translation } from "../i18n/types";
 
@@ -26,6 +27,10 @@ export function GuidePage({
       </div>
     ),
     img: ({ src, alt }) => {
+      if (src === "../../public/images/grouping.svg")
+        return <MotionDiagram kind="grouping" labels={t.motion} alt={alt} />;
+      if (src === "../../public/images/log-excerpt.svg")
+        return <MotionDiagram kind="logs" labels={t.motion} alt={alt} />;
       const url = String(src).replace(
         "../../public/",
         import.meta.env.BASE_URL,

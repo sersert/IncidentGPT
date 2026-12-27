@@ -3,6 +3,7 @@ import { AlertFlow } from "../components/AlertFlow";
 import { ArchitectureDiagram } from "../components/ArchitectureDiagram";
 import { Callout } from "../components/Callout";
 import { CodeBlock } from "../components/CodeBlock";
+import { MotionDiagram } from "../components/MotionDiagram";
 
 type PageProps = { t: Translation };
 
@@ -78,6 +79,7 @@ export function ArchitecturePage({ t }: PageProps) {
       </section>
       <section id="correlation">
         <h2>{page.headings.correlation}</h2>
+        <MotionDiagram kind="grouping" labels={t.motion} />
         <div className="fact-grid">
           {page.correlationFacts.map((fact) => (
             <div key={fact.term}>

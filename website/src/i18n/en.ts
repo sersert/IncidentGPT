@@ -46,6 +46,15 @@ export const en = {
     source: "View source",
     next: "Next",
   },
+  motion: {
+    grouping: "Three alerts in one 40-second window",
+    groupingAlt:
+      "The first alert starts the timer. Two more arrive after 12 and 29 seconds. At 40 seconds the enricher sends the group to the backend.",
+    logs: "Five log lines become two groups",
+    pause: "Pause animation",
+    play: "Resume animation",
+    replay: "Replay from the start",
+  },
   hero: {
     description:
       "IncidentGPT groups Alertmanager alerts into incidents. Compare the model’s suggested cause with Prometheus metrics and Kubernetes events in the same view.",

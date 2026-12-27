@@ -53,6 +53,14 @@ export type Translation = {
     source: string;
     next: string;
   };
+  motion: {
+    grouping: string;
+    groupingAlt: string;
+    logs: string;
+    pause: string;
+    play: string;
+    replay: string;
+  };
   hero: {
     description: string;
     local: string;

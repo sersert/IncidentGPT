@@ -3,6 +3,7 @@ import type { Language, Translation } from "../i18n/types";
 import { buildRoute, groups, pagePath } from "../data/navigation";
 import { Hero } from "../components/Hero";
 import { IncidentPreview } from "../components/IncidentPreview";
+import { MotionDiagram } from "../components/MotionDiagram";
 
 const icons = { start: Compass, operate: LifeBuoy, reference: BookOpen };
 
@@ -48,6 +49,7 @@ export function HomePage({
           <p className="eyebrow">{t.demo.label}</p>
           <h2>{t.home.example}</h2>
           <p>{t.home.exampleBody}</p>
+          <MotionDiagram kind="grouping" labels={t.motion} />
           <a className="text-link" href={buildRoute(language, "web-ui")}>
             {t.home.walkthrough}
             <ArrowRight size={16} />

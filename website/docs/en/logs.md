@@ -85,6 +85,10 @@ For Elasticsearch, change the output name to `es`.
 
 ## Limit the excerpt <!-- prompt -->
 
+These five lines come from one pod. Three database timeouts share a sample and a count. The warning stays separate.
+
+![The enricher drops the INFO line and keeps one sample for three matching errors and one for the warning.](../../public/images/log-excerpt.svg)
+
 The enricher searches around `startsAt`, prioritizes the affected pod, drops INFO lines and groups repeated errors. The chart defaults to ten minutes before the alert and two minutes after. Set `logsMaxLines` to limit the number of groups sent for analysis.
 
 Check the [sanitizer rules](../../../docs/security/data-sanitizer-en.md) on sample logs before enabling external delivery.
