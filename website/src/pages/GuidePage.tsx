@@ -4,6 +4,7 @@ import remarkGfm from "remark-gfm";
 import { CodeBlock } from "../components/CodeBlock";
 import { MotionDiagram } from "../components/MotionDiagram";
 import { SanitizerExample } from "../components/SanitizerExample";
+import { SanitizerPlayground } from "../components/SanitizerPlayground";
 import { guideLink, type Guide } from "../data/guides";
 import type { Language, Translation } from "../i18n/types";
 
@@ -82,12 +83,16 @@ export function GuidePage({
               ),
             )}
           </h2>
-          <Markdown
-            remarkPlugins={[remarkGfm]}
-            components={id === "sanitizer-example" ? exampleComponents : components}
-          >
-            {body}
-          </Markdown>
+          {id === "playground" ? (
+            <SanitizerPlayground t={t} />
+          ) : (
+            <Markdown
+              remarkPlugins={[remarkGfm]}
+              components={id === "sanitizer-example" ? exampleComponents : components}
+            >
+              {body}
+            </Markdown>
+          )}
         </section>
       ))}
     </article>

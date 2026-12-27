@@ -48,6 +48,8 @@ The [sanitizer](website/docs/en/sanitizer.md) replaces the password before the a
 
 ![The alert contains a demo password, oncall@example.org and 192.0.2.42. The prompt and notification show a redacted password, o*****@example.org and 192.0.x.x. Both keep DB timeout.](website/public/images/sanitizer.svg)
 
+[Try your own JSON](https://sersert.github.io/IncidentGPT/#/en/sanitizer?s=playground) · [Проверить свой JSON](https://sersert.github.io/IncidentGPT/#/ru/sanitizer?s=playground). The preview runs the Go sanitizer in your browser. Use test values.
+
 ## Set up a test cluster
 
 1. [Build the images and install with Helm](website/docs/en/installation.md). Use a test [Telegram channel](docs/telegram-setup.en.md) and a separate provider key.

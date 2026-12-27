@@ -53,6 +53,23 @@ export type Translation = {
     source: string;
     next: string;
   };
+  playground: {
+    intro: string;
+    input: string;
+    sample: string;
+    clear: string;
+    privacy: string;
+    loading: string;
+    unavailable: string;
+    checking: string;
+    empty: string;
+    invalid: string;
+    line: string;
+    size: string;
+    depth: string;
+    alert: string;
+    json: string;
+  };
   sanitizerExample: {
     destination: string;
     input: string;

@@ -2,6 +2,12 @@
 
 Follow one alert from the enricher to the model and Telegram. Compare which fields survive each step, then test the rules on your machine.
 
+## Try your own JSON <!-- playground -->
+
+[Open the browser preview](https://sersert.github.io/IncidentGPT/#/en/sanitizer?s=playground). Paste up to 64 KiB of test JSON. The site runs the Go sanitizer in this tab using WebAssembly. It never uploads or saves the input. Use sample values and avoid real secrets.
+
+For a single worker alert with `labels` or `annotations`, compare the user prompt and the first Telegram notification before Markdown escaping. The worker includes `recent_logs` only in the prompt. For other JSON, the preview applies the `llm` and `telegram` JSON policies directly. Their default results match.
+
 ## What changes in an alert <!-- sanitizer-example -->
 
 The same address can appear in full in the incident and partly hidden in the model input. The caller chooses the rules by setting `destination`. The sanitizer returns the result to the caller, which decides where to send it.

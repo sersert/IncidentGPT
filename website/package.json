@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "sh preview/build.sh",
     "dev": "vite --host 127.0.0.1",
+    "prebuild": "sh preview/build.sh",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc -b",

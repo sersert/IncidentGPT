@@ -26,6 +26,7 @@ vendor/
 /website/node_modules/
 /website/dist/
 /website/.vite/
+/website/public/sanitizer/
 
 # === Kubernetes / Helm ===
 charts/*.tgz

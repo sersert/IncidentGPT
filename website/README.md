@@ -25,7 +25,7 @@ Navigation is in `src/data/navigation.ts`. The interactive architecture and conf
 
 ## Preview locally
 
-From `website/`, run the following commands with Node.js 22.
+From `website/`, run the following commands with Node.js 22, Go 1.25 or later and a POSIX shell.
 
 ```bash
 npm ci
@@ -38,7 +38,13 @@ The README screenshots in `docs/images/` at the repository root show `#/en` in l
 
 GitHub and the site share [grouping.svg](public/images/grouping.svg), [log-excerpt.svg](public/images/log-excerpt.svg) and [sanitizer.svg](public/images/sanitizer.svg). In a guide, use a Markdown image with localized alt text and a relative path such as `../../public/images/sanitizer.svg`. The site adds playback controls and stacks the diagram on narrow screens. Keep the result readable with reduced motion enabled.
 
-The first table in the `sanitizer-example` section also provides the static comparison for GitHub. On the site, `SanitizerExample` shows a fixed example for six destinations and three IP modes. When changing it, compare the results with the [local sanitizer check](../sanitizer/README.md). Keep the example synthetic.
+## Test the sanitizer in the browser
+
+Open `#/en/sanitizer?s=playground` or `#/ru/sanitizer?s=playground`. The first section runs the [Go masking engine](../sanitizer/internal/masking/masking.go) in a dedicated Web Worker. A single alert uses the [worker’s formatters](../ai-worker/alertfmt/alert.go). Arrays, unknown fields and other JSON use the two destination policies directly. The separate `sanitizer-example` table still compares the fixed sample across six destinations and three IP modes.
+
+The `predev` and `prebuild` scripts compile [the preview](preview/) to WebAssembly and copy the matching Go runtime into `public/sanitizer/`. These generated files stay out of Git. Restart the dev server after changing Go code. Only the sanitizer guide loads these assets.
+
+Keep the input in memory. The editor sends up to 64 KiB to the worker with `postMessage`. It needs no server endpoint or signing key. To check this, let the example load, take the browser offline and edit `recent_logs`. Only the model prompt should change. Reload online to reset the sample.
 
 ## Preview a branch on a fork
 
@@ -51,6 +57,7 @@ For branches other than `main`, the workflow sets `VITE_DOCS_SOURCE` so **View s
 ```bash
 npm run lint
 npm run typecheck
+(cd preview && go test ./...)
 npm test
 VITE_BASE_PATH=/IncidentGPT/ npm run build
 npx playwright install chromium
