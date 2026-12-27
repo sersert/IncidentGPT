@@ -4,6 +4,8 @@ The enricher, AI worker, backend and knowledge service send signed JSON or text 
 
 [English guide](../website/docs/en/sanitizer.md) · [Руководство на русском](../website/docs/ru/sanitizer.md) · [API reference](../docs/security/data-sanitizer-en.md) · [Справочник API](../docs/security/data-sanitizer-ru.md)
 
+![One alert before and after sanitization. Both the LLM prompt and Telegram notification hide the password, mask the email and IP address, and keep DB timeout.](../website/public/images/sanitizer.svg)
+
 ## Run a local check
 
 Start in the repository root with Go 1.24 or later. Use this public test key only on the loopback interface.

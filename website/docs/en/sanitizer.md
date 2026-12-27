@@ -17,6 +17,10 @@ Compare the same test payload across destinations. The chart defaults to `SANITI
 
 ## Where the checks run <!-- flow -->
 
+Compare the `annotations` from one test alert with the same fields in the model prompt and the first Telegram notification. The worker builds that notification directly from the alert, before the model replies.
+
+![The password becomes a redaction marker, oncall@example.org becomes o*****@example.org and 192.0.2.42 becomes 192.0.x.x. Both outputs keep DB timeout.](../../public/images/sanitizer.svg)
+
 1. **Enricher** collects metrics, events and optional [log excerpts](logs.md). In the default grouping mode, Redis holds enriched alerts **before** the group is sanitized. Protect that storage separately.
 2. **Before delivery**, the enricher sends the single alert or group to `POST /v1/sanitize` with `destination: ai-worker`. This also applies to groups sent to the backend. The destination names a policy, even when the receiving service has a different name.
 3. **Before inference**, the worker requests `llm` for the alert or group. It builds the prompt from the returned JSON. If the check fails, it skips that model call.

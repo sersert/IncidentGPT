@@ -31,6 +31,7 @@
   --muted: #c0cee7;
   --coral: #ff957e;
   --gold: #ffd580;
+  --teal: #56decb;
 }
 .motion-caption,
 .motion-buttons,
@@ -67,7 +68,7 @@
   background: var(--selection);
 }
 
-/* Stack the two halves of the 960 × 310 drawing on narrow screens. */
+/* Stack the input and output on narrow screens. */
 @container (max-width: 559px) {
   .motion-picture {
     aspect-ratio: 506 / 610;
@@ -86,6 +87,26 @@
   }
   .motion .motion-art .ig-compact {
     opacity: 1;
+  }
+  /* The sanitizer has two output cards and a shield between input and output. */
+  .motion[data-kind="sanitizer"] .motion-picture {
+    aspect-ratio: 420 / 840;
+  }
+  .motion-art svg.ig-san {
+    width: calc(100% * 960 / 420);
+  }
+  .motion-art .ig-san .ig-input {
+    transform: translateY(-58px);
+  }
+  .motion-art .ig-san .ig-gate {
+    transform: translate(-332px, 137px);
+  }
+  .motion-art .ig-san .ig-service {
+    transform: translate(114px, -63px);
+    font-size: 22px;
+  }
+  .motion-art .ig-san .ig-output {
+    transform: translate(-540px, 397px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

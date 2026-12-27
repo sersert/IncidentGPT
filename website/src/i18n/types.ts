@@ -65,6 +65,7 @@ export type Translation = {
     grouping: string;
     groupingAlt: string;
     logs: string;
+    sanitizer: string;
     pause: string;
     play: string;
     replay: string;

@@ -42,6 +42,12 @@ Start with the [container’s last exit reason](website/docs/en/runbooks.md#kube
 
 [Link alerts to runbooks or show the instructions in the incident](website/docs/en/cookbook.md). The sample ConfigMaps include all three checks in [English](docs/examples/runbooks.en.yaml) and [Russian](docs/examples/runbooks.ru.yaml).
 
+## What the model and Telegram receive
+
+The [sanitizer](website/docs/en/sanitizer.md) replaces the password before the alert reaches the worker. The worker checks the model input and Telegram message separately. With the default settings, both keep the email domain, the first two parts of the IP address and the error summary.
+
+![The alert contains a demo password, oncall@example.org and 192.0.2.42. The prompt and notification show a redacted password, o*****@example.org and 192.0.x.x. Both keep DB timeout.](website/public/images/sanitizer.svg)
+
 ## Set up a test cluster
 
 1. [Build the images and install with Helm](website/docs/en/installation.md). Use a test [Telegram channel](docs/telegram-setup.en.md) and a separate provider key.

@@ -36,7 +36,7 @@ To show the sign-in link, set `VITE_PRODUCT_URL` to an HTTP or HTTPS instance UR
 
 The README screenshots in `docs/images/` at the repository root show `#/en` in light mode and `#/ru` in dark mode. Capture the Pages build at 1360 × 876 with reduced motion enabled and save as lossless WebP.
 
-Edit [grouping.svg](public/images/grouping.svg) and [log-excerpt.svg](public/images/log-excerpt.svg) once for GitHub and the site. In a guide, use a Markdown image with localized alt text and the path `../../public/images/grouping.svg` or `../../public/images/log-excerpt.svg`. The site adds playback controls and stacks the two halves on narrow screens. Keep the result readable with reduced motion enabled.
+GitHub and the site share [grouping.svg](public/images/grouping.svg), [log-excerpt.svg](public/images/log-excerpt.svg) and [sanitizer.svg](public/images/sanitizer.svg). In a guide, use a Markdown image with localized alt text and a relative path such as `../../public/images/sanitizer.svg`. The site adds playback controls and stacks the diagram on narrow screens. Keep the result readable with reduced motion enabled.
 
 The first table in the `sanitizer-example` section also provides the static comparison for GitHub. On the site, `SanitizerExample` shows a fixed example for six destinations and three IP modes. When changing it, compare the results with the [local sanitizer check](../sanitizer/README.md). Keep the example synthetic.
 

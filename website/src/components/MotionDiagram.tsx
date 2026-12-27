@@ -2,11 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import grouping from "/images/grouping.svg?raw";
 import logs from "/images/log-excerpt.svg?raw";
+import sanitizer from "/images/sanitizer.svg?raw";
 import type { Translation } from "../i18n/types";
 import "../styles/motion.css";
 
 // Only inline these assets. Keep the objects stable so pausing preserves the SVG timeline.
-const diagrams = { grouping: { __html: grouping }, logs: { __html: logs } };
+const diagrams = {
+  grouping: { __html: grouping },
+  logs: { __html: logs },
+  sanitizer: { __html: sanitizer },
+};
 
 export function MotionDiagram({
   kind,
@@ -32,11 +37,11 @@ export function MotionDiagram({
 
   const Toggle = paused ? Play : Pause;
   return (
-    <span className="motion" ref={frame} data-playing={visible && !paused}>
+    <span className="motion" ref={frame} data-kind={kind} data-playing={visible && !paused}>
       <span
         className="motion-picture"
         role="img"
-        aria-label={alt || (kind === "grouping" ? labels.groupingAlt : labels.logs)}
+        aria-label={alt || (kind === "grouping" ? labels.groupingAlt : labels[kind])}
       >
         <span
           className="motion-art"

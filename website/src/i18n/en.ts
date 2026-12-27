@@ -60,6 +60,7 @@ export const en = {
     groupingAlt:
       "The first alert starts the timer. Two more arrive after 12 and 29 seconds. At 40 seconds the enricher sends the group to the backend.",
     logs: "Five log lines become two groups",
+    sanitizer: "Alert annotations in the LLM prompt and Telegram message",
     pause: "Pause animation",
     play: "Resume animation",
     replay: "Replay from the start",

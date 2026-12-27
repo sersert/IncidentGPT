@@ -32,6 +32,8 @@ export function GuidePage({
         return <MotionDiagram kind="grouping" labels={t.motion} alt={alt} />;
       if (src === "../../public/images/log-excerpt.svg")
         return <MotionDiagram kind="logs" labels={t.motion} alt={alt} />;
+      if (src === "../../public/images/sanitizer.svg")
+        return <MotionDiagram kind="sanitizer" labels={t.motion} alt={alt} />;
       const url = String(src).replace(
         "../../public/",
         import.meta.env.BASE_URL,

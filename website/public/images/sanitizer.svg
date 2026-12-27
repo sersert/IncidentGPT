@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ig-san" width="960" height="440" viewBox="0 0 960 440" role="img" aria-labelledby="san-title san-description">
+  <title id="san-title">One alert, two destinations</title>
+  <desc id="san-description">The password in the alert becomes [REDACTED_SECRET]. Both the LLM prompt and the Telegram alert show o*****@example.org and 192.0.x.x. DB timeout stays visible.</desc>
+  <style>
+    .ig-san {
+      --paper: #f2f6ff; --card: #fff; --ink: #132e55; --line: #cbd9f2;
+      --muted: #456184; --wire: #98b0da; --blue: #2a59cc; --teal: #007768;
+      font: 600 19px -apple-system, "Segoe UI", Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root.ig-san {
+        --paper: #152237; --card: #1d304c; --ink: #edf3ff; --line: #395678;
+        --muted: #c0cee7; --wire: #6080ae; --blue: #94b5ff; --teal: #56decb;
+      }
+    }
+    .ig-san .mono { font: 500 18px ui-monospace, Menlo, Consolas, monospace }
+    .ig-san .value { fill: var(--accent); font-weight: 700 }
+    .ig-san .to-model { --accent: var(--blue) }
+    .ig-san .to-chat { --accent: var(--teal) }
+    .ig-san .ig-compact, .ig-san .scan, .ig-san .signal, .ig-san .highlight { opacity: 0 }
+    .ig-san .signal { stroke-dasharray: 16 110; stroke-width: 6 }
+    .ig-san .highlight { fill: var(--accent) }
+    @media (prefers-reduced-motion: no-preference) {
+      /* Trace password, owner and IP in turn, then hold the complete comparison. */
+      @keyframes san-scan {
+        0%, 20%, 25%, 45%, 50%, 70%, 100% { opacity: 0 }
+        2%, 12%, 27%, 37%, 52%, 62% { opacity: 1 }
+        0%, 20% { transform: translateY(0) }
+        25%, 45% { transform: translateY(-32px) }
+        50%, 100% { transform: translateY(-64px) }
+      }
+      @keyframes san-trace {
+        0%, 25%, 50% { stroke-dashoffset: 17; opacity: 0 }
+        1%, 7%, 26%, 32%, 51%, 57% { opacity: 1 }
+        8%, 33%, 58%, 100% { stroke-dashoffset: -100; opacity: 0 }
+      }
+      @keyframes san-shield {
+        0%, 14%, 25%, 39%, 50%, 64%, 100% { transform: scale(1) }
+        8%, 33%, 58% { transform: scale(1.12) }
+      }
+      @keyframes san-check {
+        0%, 5%, 30%, 55% { stroke-dashoffset: 100 }
+        10%, 24%, 35%, 49%, 60%, 100% { stroke-dashoffset: 0 }
+      }
+      @keyframes san-highlight {
+        0%, 11%, 27%, 100% { opacity: 0; transform: scaleX(0) }
+        15%, 22% { opacity: .16; transform: scaleX(1) }
+        26% { opacity: 0; transform: scaleX(1) }
+      }
+      .ig-san .scan { animation: san-scan 10s ease-in-out infinite }
+      .ig-san .signal { animation: san-trace 10s linear infinite }
+      .ig-san .branch { animation-delay: .8s }
+      .ig-san .shield { animation: san-shield 10s ease-in-out infinite }
+      .ig-san .check { animation: san-check 10s ease-in-out infinite }
+      .ig-san .highlight { animation: san-highlight 10s ease-out infinite }
+      .ig-san .owner { animation-delay: 2.5s }
+      .ig-san .ip { animation-delay: 5s }
+    }
+  </style>
+  <defs>
+    <pattern id="san-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1" fill="var(--wire)" opacity=".48"/>
+    </pattern>
+    <path id="san-in" pathLength="100" d="M400 220H436"/>
+    <path id="san-llm" pathLength="100" d="M511 196C545 171 510 113 550 113"/>
+    <path id="san-chat" pathLength="100" d="M511 244C545 269 510 327 550 327"/>
+    <g id="san-card">
+      <rect width="380" height="194" rx="16" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
+      <path d="M0 52H380" stroke="var(--line)" stroke-width="1.5"/>
+    </g>
+  </defs>
+  <g class="ig-backdrop">
+    <rect width="960" height="440" rx="20" fill="var(--paper)"/>
+    <rect width="960" height="440" rx="20" fill="url(#san-grid)"/>
+  </g>
+  <g class="ig-wires" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#san-in"/><use href="#san-llm"/><use href="#san-chat"/>
+    <path d="m542 106 8 7-8 7m0 200 8 7-8 7"/>
+    <use class="signal" href="#san-in" stroke="#f59847"/>
+    <use class="signal branch" href="#san-llm" stroke="var(--blue)"/>
+    <use class="signal branch" href="#san-chat" stroke="var(--teal)"/>
+  </g>
+  <g class="ig-input">
+    <rect x="20" y="78" width="380" height="284" rx="16" fill="#132541" stroke="#304769"/>
+    <path d="M20 135H400" stroke="#405575"/>
+    <path d="M54 96h-2q-5 0-5 5t-5 5q5 0 5 5t5 5h2m8-20h2q5 0 5 5t5 5q-5 0-5 5t-5 5h-2" stroke="#8cbeff" fill="none" stroke-linecap="round" stroke-width="2.5"/>
+    <text x="88" y="113" fill="#f4f8ff" font-size="21">annotations</text>
+    <text x="374" y="112" text-anchor="end" fill="#adc2e6" font-size="15" letter-spacing="1">JSON</text>
+    <g class="scan">
+      <rect x="21" y="243" width="378" height="30" fill="#ffc064" opacity=".13"/>
+      <path d="M22 245V271" stroke="#ffc064" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g class="mono" fill="#bed3f6">
+      <text x="40" y="166">{</text>
+      <text x="52" y="200">"ip": <tspan fill="#ffce88">"192.0.2.42"</tspan>,</text>
+      <text x="52" y="232">"owner": <tspan fill="#ffce88">"oncall@example.org"</tspan>,</text>
+      <text x="52" y="264">"password": <tspan fill="#ffce88">"demo"</tspan>,</text>
+      <text x="52" y="296">"summary": <tspan fill="#fff">"DB timeout"</tspan></text>
+      <text x="40" y="328">}</text>
+    </g>
+  </g>
+  <g class="ig-gate">
+    <g transform="translate(480 220)">
+      <g class="shield">
+        <circle r="40" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
+        <path d="M0-26 22-17V-2C22 13 11 22 0 28-11 22-22 13-22-2V-17Z" fill="#325fe0"/>
+        <path class="check" pathLength="100" d="m-10 0 7 7L11-8" stroke-dasharray="100 100" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>
+    <text class="ig-service" x="480" y="291" text-anchor="middle" fill="var(--ink)">Sanitizer</text>
+  </g>
+  <path class="ig-compact" d="M66 342V372M57 363L66 372 75 363M354 342V372M345 363L354 372 363 363" stroke="var(--blue)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="none"/>
+  <g class="ig-output">
+    <g class="to-model" transform="translate(560 16)">
+      <use href="#san-card"/>
+      <g fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round">
+        <path d="m33 13 12 7v13l-12 7-12-7V20Zm0 0v13l-12 7m12-7 12 7"/>
+      </g>
+      <text x="60" y="34" font-size="21" fill="var(--ink)">LLM</text>
+      <text x="360" y="33" text-anchor="end" fill="var(--muted)" font-size="17">chat.completions</text>
+      <g transform="translate(12 0)">
+        <rect class="highlight ip" y="62" width="356" height="30" rx="6"/>
+        <rect class="highlight owner" y="93" width="356" height="30" rx="6"/>
+        <rect class="highlight" y="124" width="356" height="30" rx="6"/>
+      </g>
+      <g class="mono" fill="var(--ink)">
+        <text x="23" y="83">ip: <tspan class="value">192.0.x.x</tspan></text>
+        <text x="23" y="114">owner: <tspan class="value">o*****@example.org</tspan></text>
+        <text x="23" y="145">password: <tspan class="value">[REDACTED_SECRET]</tspan></text>
+        <text x="23" y="176">summary: DB timeout</text>
+      </g>
+    </g>
+    <g class="to-chat" transform="translate(560 230)">
+      <use href="#san-card"/>
+      <path d="m18 25 29-12-6 27-11-9 9-10-13 8-8-3Z" fill="var(--teal)" stroke="var(--teal)" stroke-linejoin="round" stroke-width="2"/>
+      <text x="60" y="34" font-size="21" fill="var(--ink)">Telegram</text>
+      <text x="360" y="33" text-anchor="end" fill="var(--muted)" font-size="17">sendMessage</text>
+      <g transform="translate(12 0)">
+        <rect class="highlight ip" y="62" width="356" height="30" rx="6"/>
+        <rect class="highlight owner" y="93" width="356" height="30" rx="6"/>
+        <rect class="highlight" y="124" width="356" height="30" rx="6"/>
+      </g>
+      <g class="mono" fill="var(--ink)">
+        <text x="23" y="83">- ip = <tspan class="value">192.0.x.x</tspan></text>
+        <text x="23" y="114">- owner = <tspan class="value">o*****@example.org</tspan></text>
+        <text x="23" y="145">- password = <tspan class="value">[REDACTED_SECRET]</tspan></text>
+        <text x="23" y="176">- summary = DB timeout</text>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -15,6 +15,13 @@ for (const example of [
     resume: "Продолжить анимацию",
     replay: "Показать сначала",
   },
+  {
+    route: "ru/sanitizer?s=flow",
+    target: ".ig-san .scan",
+    pause: "Приостановить анимацию",
+    resume: "Продолжить анимацию",
+    replay: "Показать сначала",
+  },
 ]) {
   test(`${example.route} keeps its position on pause and restarts on replay`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -46,7 +53,7 @@ for (const example of [
     await expect(figure.getByRole("button")).toHaveCount(0);
     const output = figure.locator(".ig-output");
     await output.scrollIntoViewIfNeeded();
-    await expect(figure.locator(".count-3, .clock")).toHaveCSS("opacity", "1");
+    await expect(figure.locator(".count-3, .clock, .ig-san .check")).toHaveCSS("opacity", "1");
     expect(await figure.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
 
     // The output moves below the input on small screens. It must stay in the frame.
@@ -59,3 +66,22 @@ for (const example of [
     expect(fits).toBe(true);
   });
 }
+
+test("sanitizer shows masked fields in the prompt and Telegram notification", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./#/en/sanitizer?s=flow");
+  const diagram = page.locator("#flow .ig-san");
+  const input = diagram.locator(".ig-input");
+  for (const value of ["demo", "oncall@example.org", "192.0.2.42"]) {
+    await expect(input).toContainText(value);
+    await expect(diagram.locator(".ig-output")).not.toContainText(value);
+  }
+  for (const [card, prefix, separator] of [[".to-model", "", ": "], [".to-chat", "- ", " = "]]) {
+    await expect(diagram.locator(`${card} .mono text`)).toHaveText([
+      `${prefix}ip${separator}192.0.x.x`,
+      `${prefix}owner${separator}o*****@example.org`,
+      `${prefix}password${separator}[REDACTED_SECRET]`,
+      `${prefix}summary${separator}DB timeout`,
+    ]);
+  }
+});

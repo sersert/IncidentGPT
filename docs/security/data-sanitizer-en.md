@@ -63,6 +63,10 @@ Use the actual endpoint in line four. The [verifier](../../sanitizer/internal/au
 
 ## Which values change
 
+The worker builds the prompt from sanitized JSON. For Telegram it checks the notification text. Both examples show the same four annotations with default settings.
+
+![The password is redacted in both outputs. The email becomes o*****@example.org, the address becomes 192.0.x.x and DB timeout stays visible.](../../website/public/images/sanitizer.svg)
+
 The destination overrides the defaults in [config.go](../../sanitizer/internal/config/config.go). Key and built-in credential rules apply to all six destinations.
 
 | Policy | Email and phone | IP mode |
