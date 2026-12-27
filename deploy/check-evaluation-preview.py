@@ -27,6 +27,8 @@ def api(method, path, body=None, status=200, origin=BASE):
     except urllib.error.HTTPError as exc:
         response = exc
     raw = response.read()
+    if status == 401 and response.code < 400:
+        raise RuntimeError(f'anonymous request unexpectedly succeeded on {path}')
     assert response.code == status, (method, path, response.code, raw[:180])
     return json.loads(raw) if raw and status < 400 else None
 
@@ -40,13 +42,15 @@ def calls():
 for attempt in range(60):
     try:
         api('GET', '/auth/session', status=401)
+        # After a restart nginx may reach the login endpoint before its
+        # separate auth_request upstream is ready for protected routes.
+        api('GET', '/evaluation/config', status=401)
         calls()  # A running container does not yet prove HTTP readiness.
         break
-    except (OSError, AssertionError, subprocess.SubprocessError):
+    except (OSError, AssertionError, subprocess.SubprocessError) as exc:
+        if attempt == 59:
+            raise RuntimeError('isolated preview did not become ready') from exc
         time.sleep(1)
-else:
-    raise RuntimeError('isolated preview did not become ready')
-api('GET', '/evaluation/config', status=401)
 api('POST', '/auth/session', {'username': 'preview-operator', 'password': 'preview-only-password'})
 for attempt in range(60):
     try:
