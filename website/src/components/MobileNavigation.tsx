@@ -104,6 +104,7 @@ export function MobileNavigation({
           <button
             type="button"
             className={language === "ru" ? "selected" : ""}
+            aria-pressed={language === "ru"}
             onClick={() => onLanguageChange("ru")}
           >
             RU
@@ -111,6 +112,7 @@ export function MobileNavigation({
           <button
             type="button"
             className={language === "en" ? "selected" : ""}
+            aria-pressed={language === "en"}
             onClick={() => onLanguageChange("en")}
           >
             EN

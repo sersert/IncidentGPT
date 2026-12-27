@@ -44,7 +44,7 @@ A container restarts, the deployment loses two replicas and HTTP 5xx responses i
 2. [Send a test alert](website/docs/en/examples.md). Check the incident in the UI and the notification in Telegram before routing real alerts.
 3. [Attach log excerpts](website/docs/en/logs.md) if you run OpenSearch or Elasticsearch. Review [what the sanitizer masks](docs/security/data-sanitizer-en.md) before sending data outside the cluster.
 
-## Documentation
+## [Documentation](https://sersert.github.io/IncidentGPT/)
 
 | [English Docs](https://sersert.github.io/IncidentGPT/#/en) | [Russian Docs](https://sersert.github.io/IncidentGPT/#/ru) |
 | :---: | :---: |

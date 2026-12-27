@@ -12,7 +12,11 @@ import {
   repo,
 } from "./data/navigation";
 import { readPreference, savePreference } from "./lib/preferences";
-import { detectInitialLanguage, translations } from "./i18n";
+import {
+  detectInitialLanguage,
+  saveLanguagePreference,
+  translations,
+} from "./i18n";
 import type { Language, ThemeMode } from "./i18n/types";
 import { ArchitecturePage } from "./pages/ArchitecturePage";
 import { ConfigurationPage } from "./pages/ConfigurationPage";
@@ -37,10 +41,12 @@ function resolveTheme(theme: ThemeMode): "dark" | "light" {
   return theme;
 }
 
+function readRoute() {
+  return parseRouteHash(window.location.hash, detectInitialLanguage());
+}
+
 export default function App() {
-  const [{ language, path, section }, setRoute] = useState(() =>
-    parseRouteHash(window.location.hash, detectInitialLanguage()),
-  );
+  const [{ language, path, section }, setRoute] = useState(readRoute);
   const [theme, setThemeState] = useState<ThemeMode>(() =>
     getThemeFromStorage(),
   );
@@ -60,13 +66,11 @@ export default function App() {
 
   useEffect(() => {
     function syncHash() {
-      const parsed = parseRouteHash(window.location.hash, language);
-      setRoute(parsed);
+      setRoute(readRoute());
     }
-    savePreference("incidentgpt-language", language);
     window.addEventListener("hashchange", syncHash);
     return () => window.removeEventListener("hashchange", syncHash);
-  }, [language]);
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -91,6 +95,7 @@ export default function App() {
   }, [theme]);
 
   function setLanguage(next: Language) {
+    saveLanguagePreference(next);
     window.location.hash = buildRoute(next, route.path, section);
   }
 

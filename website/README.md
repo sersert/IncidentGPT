@@ -2,6 +2,8 @@
 
 The site builds with Vite, React and TypeScript. GitHub Pages serves the production bundle from [sersert.github.io/IncidentGPT](https://sersert.github.io/IncidentGPT/). The separate [operator UI](../ui/README.md) connects to the incident API. The example on this site runs entirely in the browser.
 
+The home page opens in Russian if the browser’s preferred language is Russian (`ru` or a regional variant such as `ru-KZ`). Otherwise it opens in English. Choose **RU** or **EN** to save your preference for future visits. A link with `#/ru` or `#/en` opens that translation without changing your preference.
+
 ## Edit a guide
 
 1. Edit the matching Markdown files in [docs/en](docs/en/) and [docs/ru](docs/ru/). Keep the title and introductory paragraph in plain text.
