@@ -30,7 +30,7 @@ export function IncidentPreview({ t }: { t: Translation }) {
         <div className="preview-breadcrumb">
           {d.queue}
           <span>/</span>
-          <span>INC-2026-0042</span>
+          <span>INC-2026-0142</span>
         </div>
         <div className="preview-meta">
           <span className="severity">{d.severity}</span>
@@ -38,7 +38,7 @@ export function IncidentPreview({ t }: { t: Translation }) {
             <span className="status-dot" />
             {d.status}
           </span>
-          <span>shop / checkout</span>
+          <span>payments / payment-svc</span>
         </div>
         <h2>{d.title}</h2>
         <p className="preview-summary">{d.summary}</p>

@@ -2,40 +2,63 @@ import { ConfigGenerator } from "../components/ConfigGenerator";
 import { CodeBlock } from "../components/CodeBlock";
 import { Callout } from "../components/Callout";
 import type { EnvText, Translation } from "../i18n/types";
-import { aiWorkerEnv, backendEnv, enricherEnv, prometheusExamples } from "../data/configuration";
+import {
+  aiWorkerEnv,
+  backendEnv,
+  enricherEnv,
+  prometheusExamples,
+} from "../data/configuration";
 
 type PageProps = { t: Translation };
 
 type EnvRow = { name: string; defaultValue: string; example: string };
 
-function EnvTable({ t, rows, text }: { t: Translation; rows: readonly EnvRow[]; text: Record<string, EnvText> }) {
+function EnvTable({
+  t,
+  rows,
+  text,
+}: {
+  t: Translation;
+  rows: readonly EnvRow[];
+  text: Record<string, EnvText>;
+}) {
   const headers = t.configuration.tableHeaders;
   return (
     <div className="table-wrap env-table">
       <table>
         <colgroup>
-          <col style={{ width: "22%" }} />
-          <col style={{ width: "24%" }} />
-          <col style={{ width: "20%" }} />
-          <col style={{ width: "34%" }} />
+          <col style={{ width: "32%" }} />
+          <col style={{ width: "28%" }} />
+          <col style={{ width: "40%" }} />
         </colgroup>
         <thead>
           <tr>
             <th>{headers.variable}</th>
             <th>{headers.default}</th>
-            <th>{headers.example}</th>
             <th>{headers.purpose}</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
             <tr key={row.name}>
-              <td><code>{row.name}</code></td>
-              <td><code>{row.defaultValue}</code></td>
-              <td><code>{row.example}</code></td>
+              <td>
+                <code>{row.name}</code>
+              </td>
+              <td>
+                <code>{row.defaultValue}</code>
+                {row.defaultValue !== row.example && row.example && (
+                  <p className="muted">
+                    {headers.example}
+                    <br />
+                    <code>{row.example}</code>
+                  </p>
+                )}
+              </td>
               <td>
                 {text[row.name].description}
-                {text[row.name].note ? <p className="muted">{text[row.name].note}</p> : null}
+                {text[row.name].note ? (
+                  <p className="muted">{text[row.name].note}</p>
+                ) : null}
               </td>
             </tr>
           ))}
@@ -49,12 +72,7 @@ export function ConfigurationPage({ t }: PageProps) {
   const page = t.configuration;
   return (
     <article className="doc-page">
-      <section id="upgrade-0-2-0">
-        <h2>{page.headings.upgrade}</h2>
-        <Callout title={page.upgradeCallout.title} tone="warning">
-          <p>{page.upgradeCallout.body}</p>
-        </Callout>
-      </section>
+      <ConfigGenerator t={t} />
       <section id="enricher-env">
         <h2>{page.headings.enricherEnv}</h2>
         <EnvTable t={t} rows={enricherEnv} text={page.env.enricher} />
@@ -78,12 +96,29 @@ export function ConfigurationPage({ t }: PageProps) {
               <article className="metric-card" key={metric.name}>
                 <h3>{metric.name}</h3>
                 <p>{text.description}</p>
-                <CodeBlock code={metric.promql} language="promql" copyLabel={t.common.copy} copiedLabel={t.common.copied} />
+                <CodeBlock
+                  code={metric.promql}
+                  language="promql"
+                  copyLabel={t.common.copy}
+                  copiedLabel={t.common.copied}
+                />
                 <dl>
-                  <div><dt>{page.metricLabels.unit}</dt><dd>{text.unit}</dd></div>
-                  <div><dt>{page.metricLabels.trend}</dt><dd>{text.trend}</dd></div>
-                  <div><dt>{page.metricLabels.series}</dt><dd>{text.series}</dd></div>
-                  <div><dt>{page.metricLabels.cardinality}</dt><dd>{text.risk}</dd></div>
+                  <div>
+                    <dt>{page.metricLabels.unit}</dt>
+                    <dd>{text.unit}</dd>
+                  </div>
+                  <div>
+                    <dt>{page.metricLabels.trend}</dt>
+                    <dd>{text.trend}</dd>
+                  </div>
+                  <div>
+                    <dt>{page.metricLabels.series}</dt>
+                    <dd>{text.series}</dd>
+                  </div>
+                  <div>
+                    <dt>{page.metricLabels.cardinality}</dt>
+                    <dd>{text.risk}</dd>
+                  </div>
                 </dl>
               </article>
             );
@@ -94,13 +129,20 @@ export function ConfigurationPage({ t }: PageProps) {
         <h2>{page.headings.runbooks}</h2>
         <p>{page.runbooksIntro}</p>
         <CodeBlock
-          code={"# KubePodCrashLooping\n\n## Impact\n\n## Immediate checks\n\n## Common causes\n\n## Commands\n\n## Escalation\n\n## Recovery verification"}
+          code={
+            "# KubePodCrashLooping\n\n## Impact\n\n## Immediate checks\n\n## Common causes\n\n## Commands\n\n## Escalation\n\n## Recovery verification"
+          }
           language="markdown"
           copyLabel={t.common.copy}
           copiedLabel={t.common.copied}
         />
       </section>
-      <ConfigGenerator t={t} />
+      <section id="upgrade-0-2-0">
+        <h2>{page.headings.upgrade}</h2>
+        <Callout title={page.upgradeCallout.title} tone="warning">
+          <p>{page.upgradeCallout.body}</p>
+        </Callout>
+      </section>
     </article>
   );
 }

@@ -12,10 +12,23 @@ export function AlertFlow({ t }: AlertFlowProps) {
   const step = steps[active];
 
   return (
-    <section className="flow-explorer" aria-label="Incident flow explorer">
-      <div className="flow-tabs" role="tablist">
+    <section
+      className="flow-explorer"
+      aria-label={t.architecture.headings.alertFlow}
+    >
+      <div
+        className="flow-tabs"
+        role="group"
+        aria-label={t.architecture.headings.alertFlow}
+      >
         {steps.map((item, index) => (
-          <button key={item.title} type="button" className={index === active ? "selected" : ""} onClick={() => setActive(index)}>
+          <button
+            key={item.title}
+            type="button"
+            aria-pressed={index === active}
+            className={index === active ? "selected" : ""}
+            onClick={() => setActive(index)}
+          >
             {item.title}
           </button>
         ))}

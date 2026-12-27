@@ -19,10 +19,14 @@ incidentgpt-sanitizer:
     repository: registry.example.com/incidentgpt-sanitizer
     tag: REPLACE_WITH_CANDIDATE_TAG
 incidentgpt-backend:
+  browserSessions:
+    enabled: true
   readerAuth:
     existingSecret: incidentgpt-preview-reader
   env:
     LEGACY_API_AUTH_REQUIRED: "true"
+    # Loopback HTTP preview only. Keep the Secure cookie for HTTPS.
+    BROWSER_SESSION_SECURE: "false"
   image:
     repository: registry.example.com/incidentgpt-backend
     tag: REPLACE_WITH_CANDIDATE_TAG
@@ -30,8 +34,7 @@ incidentgpt-ui:
   image:
     repository: registry.example.com/incidentgpt-ui
     tag: REPLACE_WITH_CANDIDATE_TAG
+  authMode: session
+  dnsResolver: "10.96.0.10"
   ingress:
     enabled: false
-  auth:
-    username: admin
-    password: REPLACE_WITH_PREVIEW_PASSWORD

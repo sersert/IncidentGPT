@@ -24,8 +24,8 @@ export const defaultGeneratorValues: GeneratorValues = {
   telegramThreadChatId: "-1009876543210",
   logsStoreUrl: "",
   uiHost: "incidentgpt.example.com",
-  registry: "ghcr.io/sersert",
-  imageVersion: "0.2.0",
+  registry: "registry.example.com/your-project",
+  imageVersion: "REPLACE_WITH_CANDIDATE_TAG",
 };
 
 export function generateUmbrellaValues(values: GeneratorValues): string {
@@ -42,7 +42,6 @@ export function generateUmbrellaValues(values: GeneratorValues): string {
     runbookBaseUrl: ""
     logsStoreUrl: "${values.logsStoreUrl}"
     logsStoreIndex: "logs-*"
-    # Groups go to backend; it builds the incident and forwards the body to ai-worker.
     groupBackendUrl: "http://incidentgpt-backend:8080/api/v1/ingest"
   secrets:
     existingSecret: incidentgpt-sanitizer
@@ -58,12 +57,12 @@ ai-worker:
     OPENROUTER_TIMEOUT_SECONDS: "300"
     TELEGRAM_CHANNEL_ID: "${values.telegramChannelId}"
     TELEGRAM_THREAD_CHAT_ID: "${values.telegramThreadChatId}"
-    # Without this the analysis reaches Telegram only and the web UI keeps waiting.
     ANALYSIS_CALLBACK_URL: "http://incidentgpt-backend:8080/api/v1/incidents/by-group/analysis"
   secrets:
     existingSecret: incidentgpt-ai-worker
     openRouterApiKeyKey: OPENROUTER_API_KEY
     telegramBotTokenKey: TELEGRAM_BOT_TOKEN
+    sanitizerAuthSharedSecretKey: auth-shared-secret
 
 incidentgpt-sanitizer:
   image:
@@ -74,12 +73,15 @@ incidentgpt-sanitizer:
 
 incidentgpt-backend:
   enabled: true
+  browserSessions:
+    enabled: true
   readerAuth:
     existingSecret: incidentgpt-reader
   image:
     repository: ${values.registry}/incidentgpt-backend
     tag: "${values.imageVersion}"
   env:
+    LEGACY_API_AUTH_REQUIRED: "true"
     AI_WORKER_URL: "http://ai-worker.incidentgpt.svc:8080/incident-group"
     FORWARD_TO_AI_WORKER: "true"
     REDIS_ADDR: "${values.redisAddress}"
@@ -88,6 +90,7 @@ incidentgpt-backend:
 
 incidentgpt-ui:
   enabled: true
+  authMode: session
   image:
     repository: ${values.registry}/incidentgpt-ui
     tag: "${values.imageVersion}"
@@ -108,15 +111,15 @@ export function generateAlertmanagerSnippet(): string {
   return `alertmanager:
   config:
     route:
-      receiver: incident-enricher
       routes:
         - receiver: incident-enricher
+          matchers:
+            - 'alertname="IncidentGPTPreview"'
           continue: true
     receivers:
       - name: incident-enricher
         webhook_configs:
-          - url: >-
-              http://incidentgpt-enricher.incidentgpt.svc:9099/alert
+          - url: http://incidentgpt-enricher.incidentgpt.svc:9099/alert
             send_resolved: true
 `;
 }

@@ -1,75 +1,46 @@
-# IncidentGPT Website
+# IncidentGPT documentation site
 
-Static documentation site for IncidentGPT. The site is built with Vite, React, TypeScript, Mermaid and Lucide icons, and is designed for GitHub Pages.
+The site builds with Vite, React and TypeScript. GitHub Pages serves the production bundle from [sersert.github.io/IncidentGPT](https://sersert.github.io/IncidentGPT/). The separate [operator UI](../ui/README.md) connects to the incident API. The example on this site runs entirely in the browser.
 
-## Local Development
+## Edit a guide
+
+1. Edit the matching Markdown files in [docs/en](docs/en/) and [docs/ru](docs/ru/). Keep the title and introductory paragraph in plain text.
+2. Give each second-level heading a stable ID in an HTML comment. Use the same IDs and order in both languages.
+
+```markdown
+# Install with Helm
+
+Use an isolated Kubernetes cluster.
+
+## Build the images <!-- images -->
+```
+
+The section URL is `#/en/installation?s=images`. Links to sibling guides such as `[Test alerts](examples.md)` stay in the selected language. Reference files under the repository’s `docs/` directory with `../../../docs/`. Use `../../public/images/` for screenshots. The site and GitHub render the same sources.
+
+Navigation is in `src/data/navigation.ts`. The interactive architecture and configuration pages use `src/i18n/`, `src/data/` and `src/lib/generator.ts`. Update `referenceSections` in `src/data/guides.ts` when you change their headings.
+
+## Preview locally
+
+From `website/`, run the following commands with Node.js 22.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-## Production Build
+To show the sign-in link, set `VITE_PRODUCT_URL` to an HTTP or HTTPS instance URL without credentials. The Pages workflow reads the repository variable `INCIDENTGPT_PRODUCT_URL`. Only the upstream repository has a fallback address. Theme and language preferences stay in the browser.
+
+## Verify the Pages build
 
 ```bash
-npm run build
-npm run preview
+npm run lint
+npm run typecheck
+npm test
+VITE_BASE_PATH=/IncidentGPT/ npm run build
+npx playwright install chromium
+npm run test:browser
 ```
 
-The build output is written to `dist/`.
+Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an installed Chromium browser. Playwright starts a local preview under the production path and checks both languages on desktop and mobile.
 
-## GitHub Pages
-
-The repository workflow in `.github/workflows/pages.yml` installs dependencies inside `website/`, runs checks, builds the site and deploys `website/dist` through GitHub Pages Actions.
-
-`vite.config.ts` uses the repository name as the base path during GitHub Actions, so the expected project URL is:
-
-```text
-https://sersert.github.io/IncidentGPT/
-```
-
-Routing uses hash URLs such as `#/en/installation` and `#/ru/installation`, which avoids refresh-time 404s on GitHub Pages.
-
-## Content Updates
-
-- Pages live in `src/pages/`.
-- Shared UI lives in `src/components/`.
-- Navigation and configuration tables live in `src/data/`.
-- Localization dictionaries live in `src/i18n/`.
-- YAML generation logic lives in `src/lib/generator.ts`.
-
-## Design System
-
-The main CSS variables are in `src/styles/globals.css`:
-
-- `--bg`, `--surface`, `--card`, `--border`
-- `--text`, `--muted`
-- `--ai`, `--k8s`, `--prom`
-- `--success`, `--warning`, `--error`
-
-The site shares the operator UI’s `[i]` mark, surface palette, blue accent and semantic status colors. The interactive incident example contains illustrative data and makes no product API calls.
-
-The site supports dark, light and system themes. The selected theme and language are stored only in localStorage.
-
-## Ссылка на рабочий инстанс
-
-`VITE_PRODUCT_URL=https://incident.example npm run build` включает кнопки входа и
-перехода в продукт. Без переменной, при некорректном URL или URL с credentials
-кнопки скрыты. Поддерживаются HTTP/HTTPS. В workflow Pages только основной
-репозиторий имеет свой адрес по умолчанию; форки задают собственную repository
-variable `INCIDENTGPT_PRODUCT_URL` либо оставляют её пустой.
-
-Ссылки на разделы имеют вид `#/ru/configuration?s=generator`: их можно копировать,
-открывать в новой вкладке и использовать после перезагрузки.
-
-## Браузерные регрессии
-
-Соберите `VITE_BASE_PATH=/IncidentGPT/ npm run build`, затем выполните
-`npx playwright install chromium` и `npm run test:browser`. Проверяются прямые
-ссылки на разделы, reload/new tab, Escape и восстановление фокуса мобильного
-меню, RU/EN, все страницы, загрузка ресурсов, отсутствие горизонтального
-переполнения, вкладки примера и темы. В CI собирается отдельный статический
-кандидат с `/IncidentGPT/`, адресом продукта из настроек Pages и SHA-256
-манифестом. Bundle, результаты и снимки экрана сохраняются в артефакт на 7 дней.
-PR не публикует Pages. CI использует Chromium; локально можно задать
-`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` на существующий Chromium-браузер.
+The [CI workflow](../.github/workflows/ci.yml) saves the candidate commit, checksums, screenshots and bundle as `github-pages-candidate` for seven days. The [Pages workflow](../.github/workflows/pages.yml) publishes `website/dist` on changes to the site on `main`.

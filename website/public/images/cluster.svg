@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 380" fill="none">
+  <title>IncidentGPT</title>
+  <defs>
+    <pattern id="grid" width="56" height="32" patternUnits="userSpaceOnUse">
+      <path d="M0 0 56 32M0 32 56 0" stroke="#89a9ed" stroke-width=".8"/>
+    </pattern>
+    <radialGradient id="fade">
+      <stop offset=".53" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="edges"><rect width="600" height="380" fill="url(#fade)"/></mask>
+    <linearGradient id="face" x1="0" y1="0" x2=".8" y2=".9">
+      <stop stop-color="#6e99ff"/><stop offset=".51" stop-color="#376bf9"/><stop offset="1" stop-color="#2542dd"/>
+    </linearGradient>
+    <linearGradient id="side">
+      <stop stop-color="#315ce3"/><stop offset=".46" stop-color="#214aca"/><stop offset=".54" stop-color="#1538ae"/><stop offset="1" stop-color="#2035af"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#bdd3ff"/><stop offset=".48" stop-color="#f2f7ff"/><stop offset=".55" stop-color="#b4c6fa"/><stop offset="1" stop-color="#849ee3"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#eaf1ff"/>
+    </linearGradient>
+    <filter id="shadow" x="-60%" y="-100%" width="220%" height="340%">
+      <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#193aa8" flood-opacity=".18"/>
+    </filter>
+    <path id="plate" d="M-102-9-16-59Q0-68 16-59L102-9Q118 0 102 9L16 59Q0 68-16 59L-102 9Q-118 0-102-9Z"/>
+    <path id="wall" d="M-110 0H110V17Q110 22 102 26L16 76Q0 85-16 76L-102 26Q-110 22-110 17Z"/>
+    <g id="layer">
+      <use href="#wall" fill="url(#edge)" stroke="#7c9de7"/>
+      <use href="#plate" fill="url(#glass)" stroke="#8caafa" stroke-width="1.5"/>
+      <path d="m-87 26 16 9m6 4 4 2" stroke="#7897dd" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="node" filter="url(#shadow)">
+      <g transform="scale(.515)">
+        <use href="#wall" fill="url(#edge)" stroke="#8da9e3" stroke-width="2"/>
+        <use href="#plate" fill="url(#glass)" stroke="#abc1ee" stroke-width="2"/>
+      </g>
+    </g>
+    <g id="point">
+      <circle r="5" fill="#fff" stroke="#5483fb" stroke-width="2"/>
+    </g>
+    <path id="pin" d="M-5 0H5M0-5V5" stroke="#779ceb" stroke-width="1.6" stroke-linecap="round"/>
+  </defs>
+  <g mask="url(#edges)">
+    <rect width="600" height="380" fill="url(#grid)" opacity=".28"/>
+    <ellipse cx="310" cy="200" rx="260" ry="170" fill="url(#fade)" opacity=".07"/>
+  </g>
+  <g stroke="#81a5fa" stroke-width="1.2" stroke-dasharray="4 5" stroke-linecap="round">
+    <path d="m25 145 114-66q9-5 19 0l206 118 183-105"/>
+    <path d="m90 262 148 85q10 6 21 0l196-112 125 71M334 59l222 127"/>
+    <path d="m402 49-52 30v45M183 194l-78-45v-26"/>
+  </g>
+  <g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m80 186 68 39q10 6 20 0l74-42" stroke="#f59c59"/>
+    <path d="m173 91 84 48v53" stroke="#7498fc"/>
+    <path d="m176 300 85-49v-36" stroke="#17afac"/>
+    <path d="m369 194 122-70m-133 104 57 33q10 6 20 0l42-24q10-6 20 0l34 20" stroke="#648ffc"/>
+  </g>
+  <use href="#point" x="412" y="169"/>
+  <use href="#point" x="226" y="121"/>
+  <use href="#point" x="427" y="264"/>
+  <use href="#pin" x="98" y="113"/><use href="#pin" x="320" y="48"/>
+  <use href="#pin" x="362" y="320"/><use href="#pin" x="557" y="193"/>
+  <g transform="translate(310 218)" filter="url(#shadow)">
+    <use href="#layer"/>
+    <use href="#layer" y="-31"/>
+    <g transform="translate(0 -64)">
+      <use href="#wall" fill="url(#side)" stroke="#1c43c5" stroke-width="2"/>
+      <use href="#plate" fill="url(#face)" stroke="#4070fc" stroke-width="1.6"/>
+      <use href="#plate" transform="scale(.91)" stroke="#94caff" stroke-width="1.5" opacity=".68"/>
+      <path d="m-86 26 3 2m6 3 3 2m6 3 3 2" stroke="#84f6da" stroke-width="4" stroke-linecap="round"/>
+      <g transform="matrix(1.9 -1.1 1.9 1.1 0 0)" stroke="white" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M-6-13H-14V13H-6M6-13H14V13H6M0-1V8"/>
+        <circle cy="-7" r="2" stroke="none" fill="white"/>
+      </g>
+    </g>
+  </g>
+  <g stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5">
+    <g transform="translate(85 176)">
+      <use href="#node"/>
+      <path d="M-21 2H-12L-6-12 3 13 10-4 14 2H22" stroke="#eb741e"/>
+    </g>
+    <g transform="translate(163 74)">
+      <use href="#node"/>
+      <path d="M0-17 17-8V8L0 17-17 8V-8ZM-17-8 0 1 17-8M0 1V17" stroke="#3965eb" stroke-width="3"/>
+    </g>
+    <g transform="translate(168 286)">
+      <use href="#node"/>
+      <path d="M-15-11H15M-15-3H4M-15 5H15M-15 13H0" stroke="#0c9f98"/>
+    </g>
+    <g transform="translate(488 104)">
+      <use href="#node"/>
+      <path d="M-19-12H19V12H-19ZM-18-4H18M-10 3H-2" stroke="#415fd8" stroke-width="3"/>
+    </g>
+    <g transform="translate(517 242)">
+      <use href="#node"/>
+      <path d="m-22 0 43-16-9 31-14-9 10-10-14 8Z" fill="#1685de" stroke="#1685de"/>
+    </g>
+  </g>
+</svg>

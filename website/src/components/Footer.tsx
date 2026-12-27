@@ -1,28 +1,25 @@
+import { Github } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 import type { Language, Translation } from "../i18n/types";
-import { buildRoute, routes } from "../data/navigation";
+import { buildRoute, repo } from "../data/navigation";
 
-type FooterProps = {
+export function Footer({
+  t,
+  language,
+}: {
   t: Translation;
   language: Language;
-};
-
-export function Footer({ t, language }: FooterProps) {
+}) {
   return (
     <footer className="site-footer">
-      <div>
-        <a className="brand" href={buildRoute(language, "")}>
-          <BrandMark />
-          <span>IncidentGPT</span>
-        </a>
-        <p>{t.hero.caption}</p>
-      </div>
+      <a className="brand" href={buildRoute(language, "")}>
+        <BrandMark /> IncidentGPT
+      </a>
       <nav aria-label={t.common.navigation}>
-        {routes.map((route) => (
-          <a key={route.id} href={buildRoute(language, route.path)}>
-            {t.navigation[route.id]}
-          </a>
-        ))}
+        <a href={`${repo}/blob/main/LICENSE`}>MIT</a>
+        <a href={repo}>
+          <Github size={16} /> GitHub
+        </a>
       </nav>
     </footer>
   );

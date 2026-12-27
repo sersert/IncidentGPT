@@ -2,10 +2,10 @@
 
 IncidentGPT consists of four Go components and a React UI:
 
-- `enricher`: receives Alertmanager webhooks, enriches alerts with Prometheus and Kubernetes context, buffers related alerts in Redis and sends incidents to `ai-worker`.
+- `enricher`: receives Alertmanager webhooks, enriches alerts with Prometheus and Kubernetes context, buffers related alerts in Redis and sends groups to the backend by default.
 - `backend`: persists incidents/evidence/knowledge in Redis and serves authenticated investigation/report workflows.
 - `sanitizer`: HMAC-authenticated, fail-closed data boundary before configured destinations and new feature persistence.
-- `ui`: React pages served by nginx with shared-admin Basic authentication and API proxying.
+- `ui`: React pages served by nginx with Basic authentication by default or optional browser sessions.
 - `ai-worker`: posts raw alerts to Telegram, calls an OpenAI-compatible chat completions endpoint and publishes an engineering draft analysis.
 
 IncidentGPT does not make autonomous remediation decisions. It creates a draft for engineers; a human makes the final decision.
@@ -137,7 +137,7 @@ current. Leased collectors append fresh evidence once; cancellation fences publi
 Legacy callbacks by group are rejected when durable mode is active. Telegram remains
 best effort/at least once, not exactly once. Basic visibility does not require an LLM.
 
-Contracts and APIs are detailed in [the six guides](../README.md#evidence-durable-jobs-and-investigation-workflows).
+Contracts and APIs are detailed in [the investigation guides](../README.md#reference).
 Key families include `igpt:change:*`, indexed change windows; `igpt:corr:*`, pending
 and delivery batches; `igpt:job:*`, due/ownership state; `igpt:evidence:*` and immutable
 analysis histories; `igpt:resolution:*`, authoritative confirmed-memory indices;

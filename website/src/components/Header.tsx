@@ -92,7 +92,7 @@ export function Header({
             )
           }
           aria-label={t.common.theme}
-          title={`${t.common.theme}: ${theme}`}
+          title={`${t.common.theme} · ${t.common[theme]}`}
         >
           <ThemeIcon size={18} />
         </button>

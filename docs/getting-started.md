@@ -50,7 +50,7 @@ cp docs/examples/values-preview.yaml values-local.yaml
 ```
 
 В `values-local.yaml` замените все `repository`/`tag` на образы из шага 2, адрес
-Prometheus и пароль UI. Не оставляйте значения `REPLACE_*`. В этом примере ingress
+Prometheus и IP сервиса DNS. Не оставляйте значения `REPLACE_*`. В этом примере ingress
 выключен; DNS/TLS для локального доступа не нужны. Имена сервисов и несколько
 адресов привязаны к namespace `incidentgpt`: при другом namespace обновите также
 адреса worker/sanitizer/collector и nginx upstream, а не только флаг `-n`.
@@ -89,7 +89,7 @@ kubectl -n incidentgpt create secret generic incidentgpt-preview-reader \
   --from-literal=password='<пароль-входа-в-IncidentGPT>'
 ```
 
-Для production используйте управляемые Secrets. По умолчанию сохраняется Basic/htpasswd. Для новой страницы входа явно включите `authMode: session` и `browserSessions.enabled: true`; она использует reader credentials backend. Подробности — [доступ к веб-интерфейсу](web-ui.md#доступ).
+По умолчанию чарт использует Basic/htpasswd. В примере уже включены `authMode: session` и `browserSessions.enabled: true`. Для проверки по HTTP через локальный порт в нём задано `BROWSER_SESSION_SECURE: "false"`. Перед внешним доступом настройте TLS и верните `BROWSER_SESSION_SECURE: "true"`. Подробнее о [режимах входа](web-ui.md#доступ).
 
 ## 4. Разверните и проверьте готовность
 
@@ -122,7 +122,7 @@ Ready означает готовность процесса, но не дока
 kubectl -n incidentgpt port-forward service/incidentgpt-ui 8088:80
 ```
 
-Откройте `http://127.0.0.1:8088`, войдите с логином/паролем из локального values.
+Откройте `http://127.0.0.1:8088`, войдите с логином/паролем из Secret `incidentgpt-preview-reader`.
 Проверьте `/healthz` (`curl -fsS http://127.0.0.1:8088/healthz`) и загрузку API в
 браузере. На новом стенде списки пусты. Руководство дежурного доступно в меню и
 по пути `/help`. Health endpoint UI не проверяет Redis, worker или модель.
@@ -158,7 +158,7 @@ curl --fail-with-body -sS -X POST http://127.0.0.1:9099/alert \
 backend с сохранением истории в Redis. Синтетический алерт без реального workload
 может иметь неизвестный Kubernetes-контекст — это ожидаемо.
 
-После успешного прямого теста настройте [webhook Alertmanager](../README.md#шаг-6-подключить-alertmanager)
+После успешного прямого теста настройте [webhook Alertmanager](../website/docs/ru/examples.md)
 и проверьте реальный маршрут. Прямой POST не проверяет Alertmanager, production
 ingress, TLS, NetworkPolicy источника или доступ внешних интеграций.
 
@@ -195,8 +195,8 @@ Redis, очередями и smoke-сценарием, запишите digests/
 
 | Симптом | Что проверить |
 | --- | --- |
-| UI открывается, API отвечает 401/403 | Совпадают ли Basic credentials UI/backend; передаётся ли Authorization. X-Auth-User не заменяет проверку пароля. |
-| UI открывается, `/api/` висит до таймаута или отвечает 502 | В образе UI зашит DNS-резолвер `10.96.0.10`. На k3s/managed сравните его с `kubectl -n kube-system get service kube-dns`; при несовпадении нужен собственный образ UI с корректным адресом в обоих блоках `resolver` в `ui/nginx.conf`. |
+| UI открывается, API отвечает 401/403 | Проверьте режим входа, Secret backend, наличие cookie и Origin. Учётная запись для просмотра не даёт права на изменения. |
+| UI открывается, `/api/` висит до таймаута или отвечает 502 | Сравните `incidentgpt-ui.dnsResolver` с ClusterIP из `kubectl -n kube-system get service kube-dns`. При несовпадении обновите values и повторите установку. Пересборка UI не нужна. |
 | Алерты есть, инцидентов нет | `incidentgpt-enricher.env.groupBackendUrl` должен вести на `/api/v1/ingest` backend; проверьте Redis и логи enricher. |
 | Инцидент есть, разбора нет | В legacy режиме нужны callback worker → backend и доступ к модели/sanitizer. В durable режиме проверьте задания и service token; старый callback там не используется. |
 | После перезапуска пропала история | Проверьте `REDIS_ADDR` backend, `redisAddr` enricher, PVC и persistence. In-memory режим не хранит историю между рестартами. |

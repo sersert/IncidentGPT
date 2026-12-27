@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import { getGuide, guideLink } from "../data/guides";
+import { groups, parseRouteHash, routes } from "../data/navigation";
+import { translations } from "../i18n";
+import { searchDocs, searchIndex } from "../lib/search";
+
+describe("bilingual guides", () => {
+  it("lists every article once in reading order", () => {
+    expect(groups.flatMap((group) => group.pages)).toEqual(
+      routes.slice(1).map((route) => route.id),
+    );
+  });
+
+  for (const { id } of routes.filter(
+    (route) =>
+      !["overview", "architecture", "configuration"].includes(route.id),
+  )) {
+    it(`keeps the same section links and commands in both versions of ${id}`, () => {
+      const en = getGuide("en", id)!;
+      const ru = getGuide("ru", id)!;
+      expect(en.title).not.toEqual(ru.title);
+      const ids = en.sections.map((section) => section.id);
+      expect(ids.length).toBeGreaterThan(0);
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(ru.sections.map((section) => section.id)).toEqual(ids);
+      for (const [index, section] of en.sections.entries()) {
+        const commands = (text: string) => text.match(/```[\s\S]*?```/g);
+        expect(commands(section.body)).toEqual(
+          commands(ru.sections[index].body),
+        );
+      }
+    });
+  }
+
+  it("keeps local links in the reader’s language and resolves repository files", () => {
+    expect(guideLink("web-ui.md", "ru")).toBe("#/ru/web-ui");
+    expect(guideLink("../../../docs/examples/values-preview.yaml", "en")).toBe(
+      "https://github.com/sersert/IncidentGPT/blob/main/docs/examples/values-preview.yaml",
+    );
+    expect(parseRouteHash("#/ru/installation?s=alertmanager", "en")).toEqual({
+      language: "ru",
+      path: "examples",
+      section: "alertmanager",
+    });
+  });
+
+  it("searches section content and ranks headings first", () => {
+    const index = searchIndex("en", translations.en);
+    expect(searchDocs(index, "Redis")[0].title).toMatch(/Redis/);
+    expect(searchDocs(index, "OPENROUTER_MAX_TOKENS")[0].section).toBe(
+      "ai-worker-env",
+    );
+    expect(
+      searchDocs(index, "OOMKilled").map((entry) => entry.section),
+    ).toEqual(["alerts-vs-incidents"]);
+    expect(
+      searchDocs(searchIndex("ru", translations.ru), "алерты приходят")[0]
+        .section,
+    ).toBe("redis");
+  });
+});
