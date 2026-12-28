@@ -22,28 +22,12 @@ export type FlowStepText = {
   error: string;
 };
 
-export type ProblemCardText = {
-  title: string;
-  checks: readonly string[];
-};
-
 export type Translation = {
   meta: {
     title: string;
     description: string;
   };
-  navigation: Record<
-    | "overview"
-    | "architecture"
-    | "installation"
-    | "configuration"
-    | "webUi"
-    | "logs"
-    | "examples"
-    | "troubleshooting"
-    | "limitations",
-    string
-  >;
+  navigation: Record<import("../data/navigation").PageId, string>;
   common: {
     signIn: string;
     mobileNavigation: string;
@@ -66,19 +50,48 @@ export type Translation = {
     dark: string;
     light: string;
     system: string;
-    recommended: string;
-    currentBehavior: string;
-    potentialRisk: string;
+    source: string;
+    next: string;
+  };
+  playground: {
+    intro: string;
+    input: string;
+    sample: string;
+    clear: string;
+    privacy: string;
+    loading: string;
+    unavailable: string;
+    checking: string;
+    empty: string;
+    invalid: string;
+    line: string;
+    size: string;
+    depth: string;
+    alert: string;
+    json: string;
+  };
+  sanitizerExample: {
+    destination: string;
+    input: string;
+    output: string;
+    count: string;
+    defaults: string;
+    note: string;
+  };
+  motion: {
+    grouping: string;
+    groupingAlt: string;
+    logs: string;
+    sanitizer: string;
+    pause: string;
+    play: string;
+    replay: string;
   };
   hero: {
-    title: string;
-    eyebrow: string;
     description: string;
-    installButton: string;
-    githubButton: string;
-    architectureLink: string;
+    local: string;
+    helm: string;
     demoNote: string;
-    caption: string;
   };
   demo: {
     label: string;
@@ -98,34 +111,16 @@ export type Translation = {
     }[];
   };
   home: {
-    workflowLabel: string;
-    workflowTitle: string;
-    workflow: readonly { title: string; body: string }[];
-    featuresLabel: string;
-    featuresTitle: string;
-    featuresSubtitle: string;
-    optInNote: string;
-    reliabilityTitle: string;
-    reliabilityBody: string;
-    quickStartLabel: string;
-    quickStartTitle: string;
-    quickStartNote: string;
-    humanNote: string;
-    features: readonly { title: string; body: string }[];
+    start: string;
+    operate: string;
+    reference: string;
+    example: string;
+    exampleBody: string;
+    walkthrough: string;
   };
   pages: Record<
-    | "architecture"
-    | "installation"
-    | "configuration"
-    | "webUi"
-    | "logs"
-    | "examples"
-    | "troubleshooting"
-    | "limitations",
-    {
-      title: string;
-      description: string;
-    }
+    "architecture" | "configuration",
+    { title: string; description: string }
   >;
   architecture: {
     headings: Record<
@@ -149,35 +144,6 @@ export type Translation = {
     sanitizationParagraphs: readonly string[];
     failureHeaders: { component: string; behavior: string };
     failures: readonly { component: string; behavior: string }[];
-  };
-  installation: {
-    browserAccessNote: string;
-    headings: Record<
-      | "prerequisites"
-      | "telegram"
-      | "openrouter"
-      | "secrets"
-      | "helm"
-      | "images"
-      | "alertmanager"
-      | "verify",
-      string
-    >;
-    prerequisites: readonly string[];
-    redisCallout: { title: string; body: string };
-    telegramSteps: readonly string[];
-    telegramPrivacyNote: string;
-    telegramSecretsCallout: { title: string; body: string };
-    openrouterNote: string;
-    secretsIntro: string;
-    secretsNote: string;
-    helmIntro: string;
-    helmDisableNote: string;
-    imagesIntro: string;
-    imagesBuildNote: string;
-    imagesArchNote: string;
-    alertmanagerNote: string;
-    verifyIntro: string;
   };
   configuration: {
     headings: Record<
@@ -215,98 +181,12 @@ export type Translation = {
       }
     >;
   };
-  webUi: {
-    headings: Record<
-      | "components"
-      | "wiring"
-      | "alertsVsIncidents"
-      | "storage"
-      | "access"
-      | "screens"
-      | "dataSources",
-      string
-    >;
-    componentsIntro: string;
-    components: readonly { name: string; body: string }[];
-    componentsDisable: string;
-    wiringIntro: string;
-    wiringPassthrough: string;
-    wiringNote: string;
-    alertsVsIncidents: readonly string[];
-    storageIntro: string;
-    storageAddress: string;
-    storageEviction: string;
-    storageCallout: { title: string; body: string };
-    accessIntro: string;
-    accessProbe: string;
-    screens: readonly { name: string; body: string }[];
-    dataSourcesIntro: string;
-    dataSourceHeaders: Record<"category" | "type" | "worksWith", string>;
-    dataSources: readonly {
-      category: string;
-      type: string;
-      worksWith: string;
-    }[];
-    dataSourcesOutside: string;
-  };
-  logs: {
-    headings: Record<
-      "why" | "requirements" | "wiring" | "collector" | "prompt",
-      string
-    >;
-    whyParagraphs: readonly string[];
-    requirementsIntro: string;
-    fieldHeaders: { field: string; content: string };
-    fields: readonly { field: string; content: string }[];
-    requirementsSource: string;
-    mappingCallout: { title: string; body: string };
-    wiringNote: string;
-    baseUrlCallout: { title: string; body: string };
-    collectorIntro: string;
-    collectorNote: string;
-    promptIntro: string;
-    promptRules: readonly string[];
-    promptResult: string;
-    promptCounter: string;
-  };
-  examples: {
-    headings: Record<
-      "direct" | "cascade" | "prometheusRule" | "production" | "telegramMock",
-      string
-    >;
-    cascadeNote: string;
-    prometheusRuleNote: string;
-    environments: readonly string[];
-    productionItems: readonly string[];
-    mockCallout: { title: string; body: string };
-  };
-  troubleshooting: {
-    cards: readonly ProblemCardText[];
-  };
-  limitations: {
-    headings: Record<
-      "correlation" | "llm" | "storage" | "security" | "scaling",
-      string
-    >;
-    correlation: {
-      behavior: string;
-      risk: string;
-      recommended: string;
-      items: readonly string[];
-    };
-    llmItems: readonly string[];
-    llmCallout: { title: string };
-    storage: { behavior: string; risk: string; recommended: string };
-    securityCallout: { title: string; body: string };
-    security: { behavior: string; risk: string; recommended: string };
-    scaling: readonly {
-      title: string;
-      behavior: string;
-      recommended: string;
-    }[];
-  };
   generator: {
     title: string;
+    secretKeys: string;
+    createSecrets: string;
+    authMode: string;
+    routing: string;
     description: string;
     umbrella: string;
     alertmanager: string;

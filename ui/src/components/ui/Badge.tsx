@@ -1,3 +1,5 @@
+import { useLocale } from '@/i18n/LocaleProvider'
+import type { Message } from '@/i18n/en'
 import { CircleDot, CheckCircle2, BellOff, Flame } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { Severity, IncidentStatus } from '@/api/types.ts'
@@ -37,7 +39,7 @@ const statusIcons: Record<IncidentStatus, LucideIcon> = {
   acknowledged: CircleDot,
 }
 
-const statusLabels: Record<IncidentStatus, string> = {
+const statusLabels: Record<IncidentStatus, Message> = {
   active: 'Активен',
   resolved: 'Закрыт',
   muted: 'Заглушён',
@@ -85,13 +87,14 @@ export function SeverityDot({
 }
 
 export function StatusBadge({ status, className = '' }: { status: IncidentStatus; className?: string }) {
+  const { t } = useLocale()
   const Icon = statusIcons[status]
   return (
     <span
       className={`inline-flex items-center gap-1.5 py-0.5 text-xs font-medium ${statusStyles[status]} ${className}`}
     >
       <Icon size={11} strokeWidth={2.4} />
-      {statusLabels[status]}
+      {t(statusLabels[status])}
     </span>
   )
 }

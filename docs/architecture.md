@@ -2,10 +2,10 @@
 
 IncidentGPT consists of four Go components and a React UI:
 
-- `enricher`: receives Alertmanager webhooks, enriches alerts with Prometheus and Kubernetes context, buffers related alerts in Redis and sends incidents to `ai-worker`.
+- `enricher`: receives Alertmanager webhooks, enriches alerts with Prometheus and Kubernetes context, buffers related alerts in Redis and sends groups to the backend by default.
 - `backend`: persists incidents/evidence/knowledge in Redis and serves authenticated investigation/report workflows.
-- `sanitizer`: HMAC-authenticated, fail-closed data boundary before configured destinations and new feature persistence.
-- `ui`: React pages served by nginx with shared-admin Basic authentication and API proxying.
+- [Sanitizer](../website/docs/en/sanitizer.md) checks JSON or text when a client requests it. The client forwards the returned data. The Redis grouping buffer can already contain the original enriched alert.
+- `ui`: React pages served by nginx with Basic authentication by default or optional browser sessions.
 - `ai-worker`: posts raw alerts to Telegram, calls an OpenAI-compatible chat completions endpoint and publishes an engineering draft analysis.
 
 IncidentGPT does not make autonomous remediation decisions. It creates a draft for engineers; a human makes the final decision.
@@ -41,20 +41,22 @@ Default listen address: `:8080`.
 3. Enricher creates `EnrichedAlert` with labels, annotations, severity, fingerprint and timestamps.
 4. Enricher queries Prometheus `/api/v1/query_range`.
 5. Enricher reads Kubernetes pods, nodes, namespaces and events when in-cluster credentials are available.
-6. Enricher writes firing alerts to Redis key `grp:{namespace}`.
+6. Enricher writes firing alerts to a Redis hash for their cluster and namespace.
 7. The first alert starts a local debounce timer for `CORR_SETTLE`.
-8. On flush, Enricher reads `HGETALL`, deletes the group key and posts to `GROUP_BACKEND_URL`.
+8. On flush, Enricher reads `HGETALL`, posts to `GROUP_BACKEND_URL` and deletes the key after successful delivery.
 9. AI Worker posts raw alerts and group summaries to Telegram.
 10. AI Worker calls OpenRouter or another OpenAI-compatible endpoint.
 11. The model response is posted as an engineering draft.
 
 ## Redis Keys
 
-- Key: `grp:{namespace}`.
-- Fallback group when namespace is missing: `grp:_nolabel`.
-- Field: alert fingerprint.
-- Value: JSON encoded `EnrichedAlert`.
-- TTL: `CORR_WINDOW`.
+With the Helm default, the first alert starts a 40-second timer. New fingerprints join the group without extending that deadline. The key in this example has no cluster prefix.
+
+![Alerts arrive at 0, 12 and 29 seconds. At 40 seconds the enricher sends the payments group to the backend.](../website/public/images/grouping.svg)
+
+- The key is `grp:{cluster}/{namespace}` when the cluster is known and `grp:{namespace}` otherwise. A missing namespace becomes `_nolabel`.
+- Each field uses the alert fingerprint as its name and stores an `EnrichedAlert` as JSON. A repeat alert updates the existing field.
+- `CORR_WINDOW` controls key expiry. The separate `CORR_SETTLE` timer triggers delivery.
 
 Resolved alerts are removed from the group and sent individually.
 
@@ -137,7 +139,7 @@ current. Leased collectors append fresh evidence once; cancellation fences publi
 Legacy callbacks by group are rejected when durable mode is active. Telegram remains
 best effort/at least once, not exactly once. Basic visibility does not require an LLM.
 
-Contracts and APIs are detailed in [the six guides](../README.md#evidence-durable-jobs-and-investigation-workflows).
+See [evidence contracts and delivery retries](roadmap/evidence-and-delivery.md) and [guided diagnostics](roadmap/guided-diagnostics.md) for the API details.
 Key families include `igpt:change:*`, indexed change windows; `igpt:corr:*`, pending
 and delivery batches; `igpt:job:*`, due/ownership state; `igpt:evidence:*` and immutable
 analysis histories; `igpt:resolution:*`, authoritative confirmed-memory indices;

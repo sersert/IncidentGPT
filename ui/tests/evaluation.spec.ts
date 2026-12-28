@@ -1,6 +1,12 @@
 import { test, expect } from "@playwright/test";
 import { mockDashboardStats } from "../src/api/mocks";
 
+test.beforeEach(async ({ page }) => {
+  await page.route("**/auth-config.json", (route) =>
+    route.fulfill({ json: { mode: "session" } }),
+  );
+});
+
 const profiles = [
   {
     id: "alpha",

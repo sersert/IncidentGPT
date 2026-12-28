@@ -322,6 +322,10 @@ select {
   .login-footer {
     padding: 20px 24px;
   }
+  .login-header {
+    gap: 8px;
+    padding-inline: 16px;
+  }
   .login-main {
     padding-block: 40px 72px;
   }

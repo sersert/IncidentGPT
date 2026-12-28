@@ -66,6 +66,7 @@ services:
       TIMELINE_READ_USER: preview-operator
       TIMELINE_READ_PASSWORD: preview-only-password
       LEGACY_API_AUTH_REQUIRED: 'true'
+      BROWSER_SESSIONS_ENABLED: 'true'
       BROWSER_SESSION_SECURE: 'false'
       FORWARD_TO_AI_WORKER: 'false'
       STRUCTURED_WORKER_URL: http://worker:8080/v1/analyze
@@ -85,6 +86,7 @@ services:
         GIT_COMMIT: ${CANDIDATE_SHA:-unknown}
     ports: ['127.0.0.1:8195:80']
     environment:
+      AUTH_MODE: session
       NGINX_RESOLVER: 127.0.0.11
       BACKEND_URL: http://backend:8080
     depends_on: [backend]

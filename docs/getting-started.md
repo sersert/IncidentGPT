@@ -43,70 +43,27 @@ done
 запишите полные commit/image digests: тег с хешем коммита сам по себе не делает
 образ неизменяемым. Не продвигайте непроверенные образы в production.
 
-## 3. Заполните настройки и отдельный файл секретов
+## 3. Подготовьте values и Kubernetes Secret
 
 ```bash
 cp docs/examples/values-preview.yaml values-local.yaml
+kubectl -n kube-system get service kube-dns -o jsonpath='{.spec.clusterIP}{"\n"}'
 ```
 
-В `values-local.yaml` замените все `repository`/`tag` на образы из шага 2, адрес
-Prometheus и пароль UI. Не оставляйте значения `REPLACE_*`. В этом примере ingress
-выключен; DNS/TLS для локального доступа не нужны. Имена сервисов и несколько
-адресов привязаны к namespace `incidentgpt`: при другом namespace обновите также
-адреса worker/sanitizer/collector и nginx upstream, а не только флаг `-n`.
+В `values-local.yaml` укажите образы из шага 2, адрес Prometheus, ID канала и группы Telegram. В `incidentgpt-ui.dnsResolver` скопируйте полученный ClusterIP. При смене namespace проверьте адреса остальных сервисов и `incidentgpt-ui.backendURL`.
 
-Создайте `values-secret.yaml` (этот файл исключён из Git):
+Создайте `incidentgpt-sanitizer`, `incidentgpt-ai-worker` и `incidentgpt-reader` по разделу «Создайте Secret» в [инструкции установки](../website/docs/ru/installation.md). В файле настроек уже есть ссылки `existingSecret`. Enricher и воркер должны получить тот же `auth-shared-secret`, что и санитайзер.
 
-```yaml
-incidentgpt-enricher:
-  secretValues:
-    sanitizerAuthSharedSecret: "<один-общий-HMAC-ключ>"
-ai-worker:
-  secretValues:
-    sanitizerAuthSharedSecret: "<тот-же-HMAC-ключ>"
-    openrouterApiKey: "<ключ-провайдера>"
-    telegramBotToken: "<токен-тестового-бота>"
-  env:
-    TELEGRAM_CHANNEL_ID: "<chat-id-тестового-канала>"
-    TELEGRAM_THREAD_CHAT_ID: "<chat-id-тестовой-группы>"
-incidentgpt-sanitizer:
-  secretValues:
-    authSharedSecret: "<тот-же-HMAC-ключ>"
-    hashKey: "<отдельный-ключ-псевдонимизации>"
-```
-
-Ключи можно сгенерировать `openssl rand -hex 32`. Ограничьте доступ к файлам:
-`chmod 600 values-local.yaml values-secret.yaml`. Не коммитьте ключи или вывод
-отрендеренных Secret. Sanitizer должен работать в fail-closed режиме; не отключайте
-его ради прохождения теста. Подробнее: [граница санитизации](security/data-sanitizer-ru.md).
-
-Backend читает исходные credentials из отдельного Secret, который umbrella-чарт автоматически не создаёт. Пример values включает `LEGACY_API_AUTH_REQUIRED=true` и ссылается на `incidentgpt-preview-reader`. Создайте его в namespace стенда; этот Secret задаёт логин и пароль новой страницы входа:
-
-```bash
-kubectl create namespace incidentgpt --dry-run=client -o yaml | kubectl apply -f -
-kubectl -n incidentgpt create secret generic incidentgpt-preview-reader \
-  --from-literal=username=admin \
-  --from-literal=password='<пароль-входа-в-IncidentGPT>'
-```
-
-Для production используйте управляемые Secrets. По умолчанию сохраняется Basic/htpasswd. Для новой страницы входа явно включите `authMode: session` и `browserSessions.enabled: true`; она использует reader credentials backend. Подробности — [доступ к веб-интерфейсу](web-ui.md#доступ).
+В примере включены `authMode: session` и `browserSessions.enabled: true`. Для HTTP через локальный порт задано `BROWSER_SESSION_SECURE: "false"`. Перед внешним доступом настройте TLS и верните `BROWSER_SESSION_SECURE: "true"`. Подробнее о [режимах входа](web-ui.md#доступ).
 
 ## 4. Разверните и проверьте готовность
 
-Проверьте ClusterIP DNS: `kubectl -n kube-system get service kube-dns`.
-По умолчанию UI использует `incidentgpt-ui.dnsResolver: "10.96.0.10"`;
-для k3s обычно нужно `"10.43.0.10"`. При другом namespace задайте
-`incidentgpt-ui.backendURL`, например `http://incidentgpt-backend.preview.svc.cluster.local:8080`.
-Эти настройки передаются nginx при запуске, пересборка образа не нужна.
-Проверьте настоящий вход и запрос `/api/v1/dashboard/stats`: один `/healthz`
-не проверяет DNS и доступность backend.
-
 ```bash
 helm dependency build --skip-refresh deploy/incidentgpt
-helm lint deploy/incidentgpt -f values-local.yaml -f values-secret.yaml
+helm lint deploy/incidentgpt -f values-local.yaml
 helm upgrade --install incidentgpt deploy/incidentgpt \
   --namespace incidentgpt --create-namespace \
-  -f values-local.yaml -f values-secret.yaml --wait --timeout 5m
+  -f values-local.yaml --wait --timeout 5m
 kubectl -n incidentgpt get pods,pvc,svc
 kubectl -n incidentgpt rollout status deployment/incidentgpt-backend
 kubectl -n incidentgpt rollout status deployment/incidentgpt-ui
@@ -122,7 +79,7 @@ Ready означает готовность процесса, но не дока
 kubectl -n incidentgpt port-forward service/incidentgpt-ui 8088:80
 ```
 
-Откройте `http://127.0.0.1:8088`, войдите с логином/паролем из локального values.
+Откройте `http://127.0.0.1:8088`, войдите с логином/паролем из Secret `incidentgpt-reader`.
 Проверьте `/healthz` (`curl -fsS http://127.0.0.1:8088/healthz`) и загрузку API в
 браузере. На новом стенде списки пусты. Руководство дежурного доступно в меню и
 по пути `/help`. Health endpoint UI не проверяет Redis, worker или модель.
@@ -158,7 +115,7 @@ curl --fail-with-body -sS -X POST http://127.0.0.1:9099/alert \
 backend с сохранением истории в Redis. Синтетический алерт без реального workload
 может иметь неизвестный Kubernetes-контекст — это ожидаемо.
 
-После успешного прямого теста настройте [webhook Alertmanager](../README.md#шаг-6-подключить-alertmanager)
+После успешного прямого теста настройте [webhook Alertmanager](../website/docs/ru/examples.md)
 и проверьте реальный маршрут. Прямой POST не проверяет Alertmanager, production
 ingress, TLS, NetworkPolicy источника или доступ внешних интеграций.
 
@@ -195,8 +152,8 @@ Redis, очередями и smoke-сценарием, запишите digests/
 
 | Симптом | Что проверить |
 | --- | --- |
-| UI открывается, API отвечает 401/403 | Совпадают ли Basic credentials UI/backend; передаётся ли Authorization. X-Auth-User не заменяет проверку пароля. |
-| UI открывается, `/api/` висит до таймаута или отвечает 502 | В образе UI зашит DNS-резолвер `10.96.0.10`. На k3s/managed сравните его с `kubectl -n kube-system get service kube-dns`; при несовпадении нужен собственный образ UI с корректным адресом в обоих блоках `resolver` в `ui/nginx.conf`. |
+| UI открывается, API отвечает 401/403 | Проверьте режим входа, Secret backend, наличие cookie и Origin. Учётная запись для просмотра не даёт права на изменения. |
+| UI открывается, `/api/` висит до таймаута или отвечает 502 | Сравните `incidentgpt-ui.dnsResolver` с ClusterIP из `kubectl -n kube-system get service kube-dns`. При несовпадении обновите values и повторите установку. Пересборка UI не нужна. |
 | Алерты есть, инцидентов нет | `incidentgpt-enricher.env.groupBackendUrl` должен вести на `/api/v1/ingest` backend; проверьте Redis и логи enricher. |
 | Инцидент есть, разбора нет | В legacy режиме нужны callback worker → backend и доступ к модели/sanitizer. В durable режиме проверьте задания и service token; старый callback там не используется. |
 | После перезапуска пропала история | Проверьте `REDIS_ADDR` backend, `redisAddr` enricher, PVC и persistence. In-memory режим не хранит историю между рестартами. |

@@ -1,26 +1,11 @@
-import {
-  ArrowRight,
-  BellRing,
-  GitBranch,
-  SearchCheck,
-  BookOpen,
-  FileText,
-  Activity,
-} from "lucide-react";
+import { ArrowRight, BookOpen, Compass, LifeBuoy } from "lucide-react";
 import type { Language, Translation } from "../i18n/types";
-import { buildRoute } from "../data/navigation";
-import { CodeBlock } from "../components/CodeBlock";
+import { buildRoute, groups, pagePath } from "../data/navigation";
 import { Hero } from "../components/Hero";
+import { IncidentPreview } from "../components/IncidentPreview";
+import { MotionDiagram } from "../components/MotionDiagram";
 
-const icons = [BellRing, GitBranch, SearchCheck, BookOpen, FileText, Activity];
-const commands = `git clone https://github.com/sersert/IncidentGPT.git
-cd IncidentGPT
-helm dependency build ./deploy/incidentgpt
-
-# values-incidentgpt.yaml + Kubernetes Secrets
-helm upgrade --install incidentgpt ./deploy/incidentgpt \\
-  --namespace incidentgpt --create-namespace \\
-  --values values-incidentgpt.yaml`;
+const icons = { start: Compass, operate: LifeBuoy, reference: BookOpen };
 
 export function HomePage({
   t,
@@ -32,84 +17,45 @@ export function HomePage({
   return (
     <>
       <Hero t={t} language={language} />
-      <section className="workflow-section" aria-labelledby="workflow-title">
-        <div className="section-heading">
-          <p className="eyebrow">{t.home.workflowLabel}</p>
-          <h2 id="workflow-title">{t.home.workflowTitle}</h2>
-        </div>
-        <ol className="workflow-list">
-          {t.home.workflow.map((step, i) => (
-            <li key={step.title}>
-              <span className="step-number">0{i + 1}</span>
-              <div>
-                <h3>{step.title}</h3>
-                <p>{step.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-        <a className="text-link" href={buildRoute(language, "architecture")}>
-          {t.hero.architectureLink}
-          <ArrowRight size={15} />
-        </a>
-      </section>
-      <section id="features" className="capabilities-section">
-        <div className="section-heading">
-          <p className="eyebrow">{t.home.featuresLabel}</p>
-          <h2>{t.home.featuresTitle}</h2>
-          <p>{t.home.featuresSubtitle}</p>
-        </div>
-        <div className="capability-grid">
-          {t.home.features.map((feature, i) => {
-            const Icon = icons[i];
-            return (
-              <article key={feature.title}>
-                <Icon size={21} strokeWidth={1.6} />
-                <div>
-                  <h3>{feature.title}</h3>
-                  <p>{feature.body}</p>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-        <p className="feature-note">{t.home.optInNote}</p>
-      </section>
-      <section className="reliability-band">
-        <span className="status-dot" />
+      <nav
+        className="guide-index"
+        id="quick-start"
+        aria-label={t.common.navigation}
+      >
+        {groups.map(({ id, pages }) => {
+          const Icon = icons[id];
+          return (
+            <div key={id}>
+              <h2>
+                <Icon size={22} strokeWidth={1.8} />
+                {t.home[id]}
+              </h2>
+              {pages.map((page) => (
+                <a key={page} href={buildRoute(language, pagePath(page))}>
+                  {t.navigation[page]} <ArrowRight size={16} />
+                </a>
+              ))}
+              {id === "reference" && (
+                <a href={buildRoute(language, "configuration", "generator")}>
+                  {t.generator.title} <ArrowRight size={16} />
+                </a>
+              )}
+            </div>
+          );
+        })}
+      </nav>
+      <section className="example-section" id="features">
         <div>
-          <h2>{t.home.reliabilityTitle}</h2>
-          <p>{t.home.reliabilityBody}</p>
-        </div>
-        <a href={buildRoute(language, "limitations")} className="text-link">
-          {t.navigation.limitations}
-          <ArrowRight size={15} />
-        </a>
-      </section>
-      <section id="quick-start" className="start-section">
-        <div className="section-heading">
-          <p className="eyebrow">{t.home.quickStartLabel}</p>
-          <h2>{t.home.quickStartTitle}</h2>
-          <p>{t.home.quickStartNote}</p>
-          <a
-            className="button primary"
-            href={buildRoute(language, "installation")}
-          >
-            {t.hero.installButton}
+          <p className="eyebrow">{t.demo.label}</p>
+          <h2>{t.home.example}</h2>
+          <p>{t.home.exampleBody}</p>
+          <MotionDiagram kind="grouping" labels={t.motion} />
+          <a className="text-link" href={buildRoute(language, "web-ui")}>
+            {t.home.walkthrough}
             <ArrowRight size={16} />
           </a>
-          <a className="text-link" href={buildRoute(language, "configuration")}>
-            {t.generator.title}
-            <ArrowRight size={15} />
-          </a>
         </div>
-        <CodeBlock
-          code={commands}
-          title="Helm / Kubernetes"
-          language="bash"
-          copyLabel={t.common.copy}
-          copiedLabel={t.common.copied}
-        />
+        <IncidentPreview t={t} language={language} />
       </section>
     </>
   );

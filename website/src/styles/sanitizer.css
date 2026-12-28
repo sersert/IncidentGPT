@@ -1,0 +1,218 @@
+.mask-example {
+  margin-block: 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+  font-size: 14px;
+}
+.mask-controls,
+.mask-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 292px), 1fr));
+}
+.mask-controls {
+  background: var(--card-2);
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 550;
+}
+.mask-controls > * {
+  padding: 14px 18px;
+}
+.mask-controls select,
+.mask-controls .tabs {
+  display: flex;
+  margin: 6px 0 0;
+  width: 100%;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  min-height: 42px;
+  font-family: var(--mono);
+}
+.mask-controls select {
+  padding-inline: 10px;
+}
+.mask-controls .tabs button {
+  flex: 1;
+  font: inherit;
+  padding: 0 4px;
+}
+.mask-controls .tabs button.selected {
+  border-color: var(--ai);
+  color: var(--ai);
+}
+.mask-panels > div {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.mask-panels strong,
+.mask-panels dl > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mask-panels small {
+  margin-left: auto;
+  font-weight: 500;
+  color: var(--muted);
+}
+.mask-panels dl {
+  margin: 12px 0 0;
+  font: 13px/1.9 var(--mono);
+}
+.mask-panels dl > div {
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+.mask-panels dt {
+  width: 8ch;
+  color: var(--muted);
+}
+.mask-panels dd[data-changed="true"],
+.mask-panels svg,
+.mask-example summary {
+  color: var(--ai);
+  font-weight: 600;
+}
+.mask-example details,
+.mask-example > p {
+  padding: 12px 18px;
+  margin: 0;
+}
+.mask-example summary {
+  cursor: pointer;
+}
+
+.mask-lab {
+  container-type: inline-size;
+}
+.mask-lab > p:first-child {
+  margin-top: 0;
+}
+.mask-editor {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 16px;
+}
+.mask-bar,
+.mask-bar label,
+.mask-bar button,
+#mask-privacy,
+.mask-results strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.mask-bar {
+  flex-wrap: wrap;
+  padding: 7px 10px 7px 16px;
+  background: var(--card-2);
+  font-size: 14px;
+}
+.mask-bar label {
+  margin-right: auto;
+  font-weight: 600;
+}
+.mask-bar svg {
+  color: var(--ai);
+}
+.mask-bar button {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 13px;
+  color: var(--text);
+}
+.mask-bar button:enabled:hover {
+  border-color: var(--ai);
+}
+.mask-bar button:disabled {
+  opacity: .55;
+}
+.mask-editor textarea {
+  display: block;
+  width: 100%;
+  min-height: 8em;
+  padding: 14px 16px;
+  resize: vertical;
+  border: none;
+  background: #132541;
+  color: #ecf3ff;
+  font: 13px/1.55 var(--mono);
+  tab-size: 2;
+  overflow-wrap: anywhere;
+}
+.mask-editor textarea:focus {
+  outline: 2px solid #8cbeff;
+  outline-offset: -2px;
+}
+.mask-editor textarea::placeholder {
+  color: #c0cee7;
+}
+.mask-editor textarea::selection {
+  background: #365a92;
+}
+#mask-privacy {
+  padding: 9px 14px;
+  color: var(--success);
+  font-size: 13px;
+  background: var(--surface);
+  line-height: 1.45;
+}
+#mask-privacy svg {
+  flex-shrink: 0;
+}
+.mask-lab #mask-status {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 16px 0 12px;
+}
+.mask-lab #mask-status[data-error="true"] {
+  color: var(--error);
+}
+.mask-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+}
+.mask-results .code-block {
+  margin: 0;
+}
+.mask-results strong {
+  font: 600 15px system-ui, sans-serif;
+  color: var(--ai);
+}
+.mask-results [data-output="telegram"] strong {
+  color: var(--success);
+}
+.mask-results .code-block pre {
+  padding: 14px;
+  max-height: 36rem;
+  overflow-wrap: anywhere;
+  font: 13px/1.5 var(--mono);
+}
+.mask-results mark {
+  background: var(--selection);
+  color: var(--ai);
+  font-weight: 600;
+  border-radius: 3px;
+}
+.mask-results pre:focus-visible {
+  outline-offset: -2px;
+}
+@container (max-width: 385px) {
+  .mask-bar label {
+    width: 100%;
+  }
+  .mask-editor textarea {
+    font-size: 16px;
+    padding: 12px;
+    height: 23em;
+  }
+}

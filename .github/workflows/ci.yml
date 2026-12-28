@@ -96,6 +96,11 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: website/package-lock.json
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: website/preview/go.mod
+          cache: false
+      - run: cd preview && go test ./...
       - run: npm ci
       - run: npm run lint
       - run: npm test

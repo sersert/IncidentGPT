@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react";
+import { productUrl } from "../lib/product";
 import { Search } from "./Search";
 import { BrandMark } from "./BrandMark";
 import { X } from "lucide-react";
@@ -69,8 +70,15 @@ export function MobileNavigation({
           <X size={20} />
         </button>
       </div>
-      <div className="mobile-search"><Search t={t} language={language} onNavigate={onClose} /></div>
+      <div className="mobile-search">
+        <Search t={t} language={language} onNavigate={onClose} />
+      </div>
       <nav aria-label={t.common.navigation}>
+        {productUrl && (
+          <a href={productUrl} onClick={onClose}>
+            {t.common.signIn} ↗
+          </a>
+        )}
         {routes.map((route) => (
           <a
             key={route.id}
@@ -96,6 +104,7 @@ export function MobileNavigation({
           <button
             type="button"
             className={language === "ru" ? "selected" : ""}
+            aria-pressed={language === "ru"}
             onClick={() => onLanguageChange("ru")}
           >
             RU
@@ -103,6 +112,7 @@ export function MobileNavigation({
           <button
             type="button"
             className={language === "en" ? "selected" : ""}
+            aria-pressed={language === "en"}
             onClick={() => onLanguageChange("en")}
           >
             EN

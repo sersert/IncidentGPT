@@ -1,30 +1,29 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DocsSidebar } from "./components/DocsSidebar";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { MobileNavigation } from "./components/MobileNavigation";
-import { TableOfContents, type TocItem } from "./components/TableOfContents";
+import { TableOfContents } from "./components/TableOfContents";
 import {
   buildRoute,
   getRouteByPath,
   parseRouteHash,
   routes,
-  type PageId,
+  sourceFile,
 } from "./data/navigation";
 import { readPreference, savePreference } from "./lib/preferences";
-import { detectInitialLanguage, translations } from "./i18n";
-import type { Language, ThemeMode, Translation } from "./i18n/types";
+import {
+  detectInitialLanguage,
+  saveLanguagePreference,
+  translations,
+} from "./i18n";
+import type { Language, ThemeMode } from "./i18n/types";
 import { ArchitecturePage } from "./pages/ArchitecturePage";
 import { ConfigurationPage } from "./pages/ConfigurationPage";
-import { ExamplesPage } from "./pages/ExamplesPage";
 import { HomePage } from "./pages/HomePage";
-import { InstallationPage } from "./pages/InstallationPage";
-import { LimitationsPage } from "./pages/LimitationsPage";
-import { LogsPage } from "./pages/LogsPage";
-import { TroubleshootingPage } from "./pages/TroubleshootingPage";
-import { WebUiPage } from "./pages/WebUiPage";
-
-type DocPageId = Exclude<PageId, "overview">;
+import { GuidePage } from "./pages/GuidePage";
+import { getGuide, referenceSections } from "./data/guides";
+import { ArrowRight, ArrowUp, FileText } from "lucide-react";
 
 function getThemeFromStorage(): ThemeMode {
   const stored = readPreference("incidentgpt-theme");
@@ -42,137 +41,47 @@ function resolveTheme(theme: ThemeMode): "dark" | "light" {
   return theme;
 }
 
-function pageToc(page: PageId, t: Translation): TocItem[] {
-  if (page === "overview") {
-    return [
-      { id: "features", label: t.home.featuresTitle },
-      { id: "quick-start", label: t.home.quickStartTitle },
-    ];
-  }
-  const map: Record<PageId, TocItem[]> = {
-    overview: [],
-    architecture: [
-      { id: "system-map", label: t.architecture.headings.systemMap },
-      { id: "alert-flow", label: t.architecture.headings.alertFlow },
-      { id: "sequence", label: t.architecture.headings.sequence },
-      { id: "correlation", label: t.architecture.headings.correlation },
-      { id: "sanitization", label: t.architecture.headings.sanitization },
-      { id: "failures", label: t.architecture.headings.failures },
-    ],
-    installation: [
-      { id: "prerequisites", label: t.installation.headings.prerequisites },
-      { id: "telegram", label: t.installation.headings.telegram },
-      { id: "openrouter", label: t.installation.headings.openrouter },
-      { id: "secrets", label: t.installation.headings.secrets },
-      { id: "helm", label: t.installation.headings.helm },
-      { id: "images", label: t.installation.headings.images },
-      { id: "alertmanager", label: t.installation.headings.alertmanager },
-      { id: "verify", label: t.installation.headings.verify },
-    ],
-    configuration: [
-      { id: "upgrade-0-2-0", label: t.configuration.headings.upgrade },
-      { id: "enricher-env", label: t.configuration.headings.enricherEnv },
-      { id: "ai-worker-env", label: t.configuration.headings.aiWorkerEnv },
-      { id: "backend-env", label: t.configuration.headings.backendEnv },
-      { id: "promql", label: t.configuration.headings.promql },
-      { id: "runbooks", label: t.configuration.headings.runbooks },
-      { id: "generator", label: t.generator.title },
-    ],
-    webUi: [
-      { id: "components", label: t.webUi.headings.components },
-      { id: "wiring", label: t.webUi.headings.wiring },
-      { id: "alerts-vs-incidents", label: t.webUi.headings.alertsVsIncidents },
-      { id: "storage", label: t.webUi.headings.storage },
-      { id: "access", label: t.webUi.headings.access },
-      { id: "screens", label: t.webUi.headings.screens },
-      { id: "data-sources", label: t.webUi.headings.dataSources },
-    ],
-    logs: [
-      { id: "why", label: t.logs.headings.why },
-      { id: "requirements", label: t.logs.headings.requirements },
-      { id: "wiring", label: t.logs.headings.wiring },
-      { id: "collector", label: t.logs.headings.collector },
-      { id: "prompt", label: t.logs.headings.prompt },
-    ],
-    examples: [
-      { id: "direct-enricher", label: t.examples.headings.direct },
-      { id: "cascade", label: t.examples.headings.cascade },
-      { id: "prometheusrule", label: t.examples.headings.prometheusRule },
-      { id: "production", label: t.examples.headings.production },
-      { id: "telegram-mock", label: t.examples.headings.telegramMock },
-    ],
-    troubleshooting: [],
-    limitations: [
-      { id: "correlation-limits", label: t.limitations.headings.correlation },
-      { id: "llm", label: t.limitations.headings.llm },
-      { id: "storage", label: t.limitations.headings.storage },
-      { id: "security", label: t.limitations.headings.security },
-      { id: "scaling", label: t.limitations.headings.scaling },
-    ],
-  };
-  return map[page];
-}
-
-function renderPage(page: PageId, t: Translation, language: Language) {
-  switch (page) {
-    case "overview":
-      return <HomePage t={t} language={language} />;
-    case "architecture":
-      return <ArchitecturePage t={t} />;
-    case "installation":
-      return <InstallationPage t={t} />;
-    case "configuration":
-      return <ConfigurationPage t={t} />;
-    case "webUi":
-      return <WebUiPage t={t} />;
-    case "logs":
-      return <LogsPage t={t} />;
-    case "examples":
-      return <ExamplesPage t={t} />;
-    case "troubleshooting":
-      return <TroubleshootingPage t={t} />;
-    case "limitations":
-      return <LimitationsPage t={t} />;
-  }
+function readRoute() {
+  return parseRouteHash(window.location.hash, detectInitialLanguage());
 }
 
 export default function App() {
-  const [language, setLanguageState] = useState<Language>(() =>
-    detectInitialLanguage(),
-  );
+  const [{ language, path, section }, setRoute] = useState(readRoute);
   const [theme, setThemeState] = useState<ThemeMode>(() =>
     getThemeFromStorage(),
   );
-  const [path, setPath] = useState("");
-  const [section, setSection] = useState("");
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const route = getRouteByPath(path);
   const t = translations[language];
+  const guide = getGuide(language, route.id);
+  const info =
+    guide ??
+    (route.id === "configuration" || route.id === "architecture"
+      ? t.pages[route.id]
+      : t.meta);
+  const toc = guide?.sections ?? referenceSections(route.id, t);
+  const isHome = route.id === "overview";
+  const next = routes[routes.indexOf(route) + 1];
 
   useEffect(() => {
     function syncHash() {
-      const parsed = parseRouteHash(window.location.hash, language);
-      setLanguageState(parsed.language);
-      setPath(parsed.path);
-      setSection(parsed.section);
-      savePreference("incidentgpt-language", parsed.language);
+      setRoute(readRoute());
     }
-    syncHash();
     window.addEventListener("hashchange", syncHash);
     return () => window.removeEventListener("hashchange", syncHash);
-  }, [language]);
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = t.meta.title;
+    document.title = isHome ? t.meta.title : `${info.title} · IncidentGPT`;
     const description = document.querySelector<HTMLMetaElement>(
       'meta[name="description"]',
     );
     if (description) {
-      description.content = t.meta.description;
+      description.content = info.description;
     }
-  }, [language, t]);
+  }, [language, info, isHome, t]);
 
   useEffect(() => {
     const apply = () => {
@@ -186,11 +95,8 @@ export default function App() {
   }, [theme]);
 
   function setLanguage(next: Language) {
-    savePreference("incidentgpt-language", next);
-    const targetRoute =
-      routes.find((item) => item.id === route.id) ?? routes[0];
-    window.location.hash = buildRoute(next, targetRoute.path, section);
-    setLanguageState(next);
+    saveLanguagePreference(next);
+    window.location.hash = buildRoute(next, route.path, section);
   }
 
   function setTheme(next: ThemeMode) {
@@ -199,20 +105,26 @@ export default function App() {
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      if (section)
-        document.getElementById(section)?.scrollIntoView({ block: "start", behavior: "instant" });
+      const target = section && document.getElementById(section);
+      if (target)
+        target.scrollIntoView({ block: "start", behavior: "instant" });
       else window.scrollTo({ top: 0, behavior: "instant" });
     });
     return () => cancelAnimationFrame(frame);
-  }, [path, section]);
-
-  const toc = useMemo(() => pageToc(route.id, t), [route.id, t]);
-  const isHome = route.id === "overview";
-  const docPage = isHome ? null : (route.id as DocPageId);
+  }, [path, section, language]);
 
   return (
     <>
-      <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); document.getElementById("main-content")?.focus(); }}>{t.common.skip}</a>
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById("main-content")?.focus();
+        }}
+      >
+        {t.common.skip}
+      </a>
       <Header
         t={t}
         language={language}
@@ -235,7 +147,11 @@ export default function App() {
         onLanguageChange={setLanguage}
         onThemeChange={setTheme}
       />
-      <main id="main-content" tabIndex={-1} className={isHome ? "home-main" : "docs-shell"}>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className={isHome ? "home-main" : "docs-shell"}
+      >
         {!isHome ? (
           <DocsSidebar t={t} language={language} activePage={route.id} />
         ) : null}
@@ -243,13 +159,59 @@ export default function App() {
           {!isHome ? (
             <header className="page-header">
               <p className="breadcrumbs">
-                {t.common.breadcrumbsHome} / {t.navigation[route.id]}
+                <a href={buildRoute(language, "")}>
+                  {t.common.breadcrumbsHome}
+                </a>
+                <span aria-hidden="true"> / </span>
+                {t.navigation[route.id]}
               </p>
-              <h1>{t.pages[docPage!].title}</h1>
-              <p>{t.pages[docPage!].description}</p>
+              <h1>{info.title}</h1>
+              <p>{info.description}</p>
             </header>
           ) : null}
-          {renderPage(route.id, t, language)}
+          {!isHome && (
+            <details className="compact-contents" key={path}>
+              <summary>{t.common.tableOfContents}</summary>
+              {toc.map((item) => (
+                <a
+                  key={item.id}
+                  href={buildRoute(language, path, item.id)}
+                  onClick={(event) =>
+                    event.currentTarget
+                      .closest("details")
+                      ?.removeAttribute("open")
+                  }
+                >
+                  {item.label}
+                </a>
+              ))}
+            </details>
+          )}
+          {guide ? (
+            <GuidePage guide={guide} language={language} t={t} />
+          ) : route.id === "configuration" ? (
+            <ConfigurationPage t={t} language={language} />
+          ) : route.id === "architecture" ? (
+            <ArchitecturePage t={t} language={language} />
+          ) : (
+            <HomePage t={t} language={language} />
+          )}
+          {!isHome && (
+            <nav className="article-links" aria-label={t.common.navigation}>
+              {guide && (
+                <a href={sourceFile(`website/docs/${language}/${path}.md`)}>
+                  <FileText size={16} />
+                  {t.common.source}
+                </a>
+              )}
+              {next && (
+                <a href={buildRoute(language, next.path)}>
+                  {t.common.next} · {t.navigation[next.id]}{" "}
+                  <ArrowRight size={16} />
+                </a>
+              )}
+            </nav>
+          )}
         </div>
         {!isHome && toc.length ? (
           <TableOfContents
@@ -257,24 +219,27 @@ export default function App() {
             language={language}
             path={path}
             label={t.common.tableOfContents}
+            active={section}
           />
         ) : null}
       </main>
-      <button
-        type="button"
-        className="back-to-top"
-        onClick={() =>
-          window.scrollTo({
-            top: 0,
-            behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-              .matches
-              ? "instant"
-              : "smooth",
-          })
-        }
-      >
-        {t.common.top}
-      </button>
+      {!isHome && (
+        <button
+          type="button"
+          className="back-to-top"
+          onClick={() =>
+            window.scrollTo({
+              top: 0,
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+                .matches
+                ? "instant"
+                : "smooth",
+            })
+          }
+        >
+          <ArrowUp size={14} /> {t.common.top}
+        </button>
+      )}
       <Footer t={t} language={language} />
     </>
   );

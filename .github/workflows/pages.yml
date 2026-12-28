@@ -6,6 +6,10 @@ on:
       - main
     paths:
       - "website/**"
+      - "sanitizer/internal/**"
+      - "sanitizer/go.mod"
+      - "ai-worker/alertfmt/**"
+      - "ai-worker/go.mod"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -37,6 +41,11 @@ jobs:
         working-directory: website
         run: npm ci
 
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: website/preview/go.mod
+          cache: false
+
       - name: Lint
         working-directory: website
         run: npm run lint
@@ -51,6 +60,8 @@ jobs:
 
       - name: Build
         env:
+          # Guides and sample files in a branch preview may not exist on main yet.
+          VITE_DOCS_SOURCE: ${{ github.ref != 'refs/heads/main' && format('{0}/{1}/blob/{2}', github.server_url, github.repository, github.sha) || '' }}
           VITE_PRODUCT_URL: ${{ vars.INCIDENTGPT_PRODUCT_URL || (github.repository == 'sersert/IncidentGPT' && 'https://incidentgpt.sersert.io/') || '' }}
         working-directory: website
         run: npm run build

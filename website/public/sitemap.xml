@@ -4,10 +4,34 @@
     <loc>https://sersert.github.io/IncidentGPT/</loc>
   </url>
   <url>
+    <loc>https://sersert.github.io/IncidentGPT/#/en</loc>
+  </url>
+  <url>
+    <loc>https://sersert.github.io/IncidentGPT/#/ru</loc>
+  </url>
+  <url>
+    <loc>https://sersert.github.io/IncidentGPT/#/en/quickstart</loc>
+  </url>
+  <url>
+    <loc>https://sersert.github.io/IncidentGPT/#/ru/quickstart</loc>
+  </url>
+  <url>
     <loc>https://sersert.github.io/IncidentGPT/#/en/installation</loc>
   </url>
   <url>
     <loc>https://sersert.github.io/IncidentGPT/#/ru/installation</loc>
+  </url>
+  <url>
+    <loc>https://sersert.github.io/IncidentGPT/#/en/examples</loc>
+  </url>
+  <url>
+    <loc>https://sersert.github.io/IncidentGPT/#/ru/examples</loc>
+  </url>
+  <url>
+    <loc>https://sersert.github.io/IncidentGPT/#/en/cookbook</loc>
+  </url>
+  <url>
+    <loc>https://sersert.github.io/IncidentGPT/#/ru/cookbook</loc>
   </url>
   <url>
     <loc>https://sersert.github.io/IncidentGPT/#/en/web-ui</loc>
@@ -16,9 +40,45 @@
     <loc>https://sersert.github.io/IncidentGPT/#/ru/web-ui</loc>
   </url>
   <url>
+    <loc>https://sersert.github.io/IncidentGPT/#/en/runbooks</loc>
+  </url>
+  <url>
+    <loc>https://sersert.github.io/IncidentGPT/#/ru/runbooks</loc>
+  </url>
+  <url>
     <loc>https://sersert.github.io/IncidentGPT/#/en/logs</loc>
   </url>
   <url>
     <loc>https://sersert.github.io/IncidentGPT/#/ru/logs</loc>
+  </url>
+  <url>
+    <loc>https://sersert.github.io/IncidentGPT/#/en/troubleshooting</loc>
+  </url>
+  <url>
+    <loc>https://sersert.github.io/IncidentGPT/#/ru/troubleshooting</loc>
+  </url>
+  <url>
+    <loc>https://sersert.github.io/IncidentGPT/#/en/architecture</loc>
+  </url>
+  <url>
+    <loc>https://sersert.github.io/IncidentGPT/#/ru/architecture</loc>
+  </url>
+  <url>
+    <loc>https://sersert.github.io/IncidentGPT/#/en/configuration</loc>
+  </url>
+  <url>
+    <loc>https://sersert.github.io/IncidentGPT/#/ru/configuration</loc>
+  </url>
+  <url>
+    <loc>https://sersert.github.io/IncidentGPT/#/en/sanitizer</loc>
+  </url>
+  <url>
+    <loc>https://sersert.github.io/IncidentGPT/#/ru/sanitizer</loc>
+  </url>
+  <url>
+    <loc>https://sersert.github.io/IncidentGPT/#/en/limitations</loc>
+  </url>
+  <url>
+    <loc>https://sersert.github.io/IncidentGPT/#/ru/limitations</loc>
   </url>
 </urlset>

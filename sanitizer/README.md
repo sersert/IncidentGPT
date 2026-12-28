@@ -1,47 +1,46 @@
-# IncidentGPT Sanitizer
+# IncidentGPT sanitizer
 
-`incidentgpt-sanitizer` is a standalone Go service that acts as the data protection boundary between IncidentGPT's trusted Kubernetes-side components and less trusted external destinations such as LLM APIs, Telegram, logs, and webhooks.
+The enricher, AI worker, backend and knowledge service send signed JSON or text to the sanitizer. The caller selects a policy, receives a filtered copy and handles delivery. For example, the default policy for model input masks `192.0.2.42` as `192.0.x.x`. The default `ai-worker` policy preserves the address.
 
-## API
+[English guide](../website/docs/en/sanitizer.md) · [Руководство на русском](../website/docs/ru/sanitizer.md) · [API reference](../docs/security/data-sanitizer-en.md) · [Справочник API](../docs/security/data-sanitizer-ru.md)
 
-- `POST /v1/sanitize` sanitizes structured JSON payloads.
-- `POST /v1/sanitize/text` sanitizes plain text.
-- `POST /v1/inspect` detects sensitive data without returning matched values.
-- `GET /healthz`, `GET /readyz`, `GET /metrics`, `GET /version` expose operational status.
+![One alert before and after sanitization. Both the LLM prompt and Telegram notification hide the password, mask the email and IP address, and keep DB timeout.](../website/public/images/sanitizer.svg)
 
-All `/v1/*` requests require HMAC headers:
+## Run a local check
 
-```text
-X-IncidentGPT-Timestamp
-X-IncidentGPT-Request-ID
-X-IncidentGPT-Signature
-```
+The standalone service requires Go 1.24 or later, as specified in [go.mod](go.mod). To build the browser preview too, use the [Pages toolchain](../website/preview/go.mod). The preview also imports the AI worker.
 
-Signature base:
-
-```text
-timestamp + "\n" + requestID + "\n" + method + "\n" + path + "\n" + sha256(body)
-```
-
-## Configuration
-
-Important environment variables:
-
-- `SANITIZER_AUTH_SHARED_SECRET` HMAC key, required.
-- `SANITIZER_HASH_KEY` HMAC key for stable resource pseudonyms.
-- `SANITIZER_FAIL_CLOSED=true` blocks unsafe processing on errors.
-- `SANITIZER_MAX_INPUT_BYTES=1048576` limits request size.
-- `SANITIZER_MAX_DEPTH=20` limits recursive JSON traversal.
-- `SANITIZER_CUSTOM_PATTERNS=[]` adds bounded custom regexp rules.
-- `SANITIZER_IP_MODE=none|partial|full` controls IP masking.
-
-## Local Test
+Start in the repository root. Use this public test key only on the loopback interface.
 
 ```bash
-SANITIZER_AUTH_SHARED_SECRET=dev-secret go test ./...
-SANITIZER_AUTH_SHARED_SECRET=dev-secret go run ./cmd/sanitizer
+cd sanitizer
+go test ./...
+SANITIZER_LISTEN_ADDRESS=127.0.0.1:18080 \
+SANITIZER_AUTH_SHARED_SECRET=loopback-demo-only \
+go run ./cmd/sanitizer
 ```
 
-## Kubernetes
+In another terminal, from the repository root, run the signed example with Python 3.9 or later. It only uses the standard library.
 
-The Helm chart creates a `ClusterIP` service, Deployment, ServiceAccount, NetworkPolicy, PodDisruptionBudget, and optional HPA/ServiceMonitor. Do not expose this service through Ingress, NodePort, or LoadBalancer.
+```bash
+curl -fsS http://127.0.0.1:18080/readyz
+python3 docs/security/examples/check-sanitizer.py
+```
+
+Look for `sanitizer-response.json OK`. The four JSON cases should report 1, 3, 3 and 3 replacements with default settings. Stop the service with Ctrl+C.
+
+## Follow a request in the code
+
+| Stage | Files |
+| --- | --- |
+| Load configuration, check readiness and start the HTTP listener | [main.go](cmd/sanitizer/main.go), [config.go](internal/config/config.go) |
+| Check method, size, HMAC signature and request ID | [server.go](internal/api/server.go), [hmac.go](internal/auth/hmac.go) |
+| Select a destination and walk JSON fields | [policy.go](internal/policy/policy.go), [masking.go](internal/masking/masking.go) |
+| Replace text or issue stable aliases for resource fields | [detector.go](internal/detector/detector.go), [pseudonymizer.go](internal/pseudonymizer/pseudonymizer.go) |
+| Record decisions and counters | [audit.go](internal/audit/audit.go), [metrics.go](internal/metrics/metrics.go) |
+
+## Deploy
+
+Use the [chart values](chart/values.yaml) and [Helm guide](../website/docs/en/installation.md). Keep the ClusterIP service internal. The chart sends readiness checks to `/readyz` and liveness checks to `/healthz`. Metrics and version information use the same port.
+
+Configure `SANITIZER_AUTH_SHARED_SECRET` on the service and all callers. Set `SANITIZER_HASH_KEY` separately if you enable resource aliases. The [masking tests](internal/masking/masking_test.go) and [HTTP tests](internal/api/server_test.go) are good places to add a regression case for a new rule.

@@ -16,7 +16,18 @@ describe("configuration generator", () => {
     expect(yaml).toContain(
       "readerAuth:\n    existingSecret: incidentgpt-reader",
     );
-    expect(yaml).not.toContain("incidentgpt-ui-auth");
+    expect(yaml).not.toContain("secretValues:");
+    expect(yaml).toContain("auth:\n    existingSecret: incidentgpt-ui-auth");
+    expect(yaml).toContain("authMode: basic");
+    expect(yaml).toContain("browserSessions:\n    enabled: false");
+    expect(yaml).toContain("sanitizerAuthSharedSecretKey: auth-shared-secret");
+  });
+
+  it("uses all five published GHCR images without edits", () => {
+    const yaml = generateUmbrellaValues(defaultGeneratorValues);
+    for (const component of ["enricher", "ai-worker", "sanitizer", "backend", "ui"]) {
+      expect(yaml).toContain(`repository: ghcr.io/sersert/incidentgpt-${component}\n    tag: "0.2.0"`);
+    }
   });
 
   it("wires the group path and the analysis callback through backend", () => {
@@ -29,17 +40,27 @@ describe("configuration generator", () => {
   });
 
   it("keeps every image on the same release tag", () => {
-    const yaml = generateUmbrellaValues(defaultGeneratorValues);
+    const yaml = generateUmbrellaValues({
+      ...defaultGeneratorValues,
+      registry: "registry.example.com/team",
+      imageVersion: "build-123",
+    }, "session");
+    expect(yaml).toContain("authMode: session");
+    expect(yaml).toContain("browserSessions:\n    enabled: true");
+    expect(yaml).not.toContain("incidentgpt-ui-auth");
     const components = ["enricher", "ai-worker", "sanitizer", "backend", "ui"];
     for (const component of components) {
       expect(yaml).toContain(
-        `repository: ghcr.io/sersert/incidentgpt-${component}`,
+        `repository: registry.example.com/team/incidentgpt-${component}`,
       );
     }
-    expect(yaml.match(/tag: "0\.2\.0"/g)).toHaveLength(components.length);
+    expect(yaml.match(/tag: "build-123"/g)).toHaveLength(components.length);
   });
 
   it("builds the Alertmanager receiver snippet", () => {
+    expect(generateAlertmanagerSnippet()).toContain(
+      'alertname="IncidentGPTPreview"',
+    );
     expect(generateAlertmanagerSnippet()).toContain(
       "http://incidentgpt-enricher.incidentgpt.svc:9099/alert",
     );

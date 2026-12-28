@@ -1,3 +1,5 @@
+import { useLocale } from '@/i18n/LocaleProvider'
+import type { Message } from '@/i18n/en'
 import {
   createContext,
   useCallback,
@@ -7,8 +9,9 @@ import {
   useState,
 } from 'react'
 import type { FormEvent, ReactNode } from 'react'
-import { Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff, LogOut } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
+import { LanguageSwitcher } from './LanguageSwitcher'
 import { ThemeToggle } from './ThemeToggle'
 import { BrandMark } from './BrandMark'
 
@@ -21,6 +24,7 @@ export function useAuthRole() {
 }
 
 export function AuthGate({ children }: { children: ReactNode }) {
+  const { t, language } = useLocale()
   const client = useQueryClient()
   const modeRef = useRef<AuthMode>('basic')
   const [mode, setMode] = useState<AuthMode>('basic')
@@ -32,7 +36,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const [password, setPassword] = useState('')
   const [visible, setVisible] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<Message | ''>('')
   const signOut = useCallback(() => {
     if (modeRef.current === 'basic') return
     client.clear()
@@ -107,6 +111,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
       setBusy(false)
     }
   }
+  useEffect(() => {
+    if (state !== 'signed-in') document.title = t('Вход в IncidentGPT')
+  }, [state, t])
+
   if (state === 'signed-in')
     return (
       <AuthModeContext.Provider value={mode}>
@@ -120,17 +128,20 @@ export function AuthGate({ children }: { children: ReactNode }) {
           <BrandMark size={25} />
           IncidentGPT
         </a>
-        <ThemeToggle />
+        <div className="flex items-center gap-1 sm:gap-3">
+          <LanguageSwitcher />
+          <ThemeToggle />
+        </div>
       </header>
       <main className="login-main">
         <section className="login-panel" aria-labelledby="login-title">
           <BrandMark size={40} className="login-mark" />
-          <h1 id="login-title">Вход в IncidentGPT</h1>
+          <h1 id="login-title">{t('Вход в IncidentGPT')}</h1>
           {state === 'loading' ? (
-            <p role="status">Проверяем сессию…</p>
+            <p role="status">{t('Проверяем сессию…')}</p>
           ) : (
             <form onSubmit={login} className="login-form">
-              <label htmlFor="username">Логин</label>
+              <label htmlFor="username">{t('Логин')}</label>
               <input
                 id="username"
                 name="username"
@@ -143,7 +154,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
                 autoFocus
                 aria-describedby={error ? 'login-error' : undefined}
               />
-              <label htmlFor="password">Пароль</label>
+              <label htmlFor="password">{t('Пароль')}</label>
               <div className="login-password">
                 <input
                   id="password"
@@ -158,7 +169,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={() => setVisible(!visible)}
-                  aria-label={visible ? 'Скрыть пароль' : 'Показать пароль'}
+                  aria-label={visible ? t('Скрыть пароль') : t('Показать пароль')}
                   aria-pressed={visible}
                 >
                   {visible ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -166,27 +177,27 @@ export function AuthGate({ children }: { children: ReactNode }) {
               </div>
               {error && (
                 <p role="alert" id="login-error" className="login-error">
-                  {error}
+                  {t(error)}
                 </p>
               )}
               <button className="login-submit" disabled={busy}>
-                {busy ? 'Входим…' : 'Войти'}
+                {busy ? t('Входим…') : t('Войти')}
               </button>
             </form>
           )}
           <p className="login-help">
-            Доступ и восстановление пароля — у администратора.
+            {t('Доступ и восстановление пароля — у администратора.')}
           </p>
         </section>
       </main>
       <footer className="login-footer">
         <span>IncidentGPT</span>
         <a
-          href="https://sersert.github.io/IncidentGPT/"
+          href={`https://sersert.github.io/IncidentGPT/#/${language}`}
           target="_blank"
           rel="noreferrer"
         >
-          Документация
+          {t('Документация')}
         </a>
       </footer>
     </div>
@@ -194,15 +205,18 @@ export function AuthGate({ children }: { children: ReactNode }) {
 }
 
 export function LogoutButton() {
+  const { t } = useLocale()
   const mode = useContext(AuthModeContext)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
   if (mode === 'basic') return null
+  const label = busy ? t('Выходим…') : error ? t('Повторить выход') : t('Выйти')
   return (
     <button
       type="button"
       disabled={busy}
-      className="rounded-md px-3 py-2 text-xs text-text-secondary hover:bg-surface-tertiary"
+      title={label}
+      className="min-h-10 shrink-0 rounded-md px-2 text-xs text-text-secondary hover:bg-surface-tertiary sm:px-3"
       onClick={async () => {
         setBusy(true)
         setError(false)
@@ -219,7 +233,8 @@ export function LogoutButton() {
         }
       }}
     >
-      {busy ? 'Выходим…' : error ? 'Повторить выход' : 'Выйти'}
+      <LogOut size={16} className="sm:hidden" aria-hidden="true" />
+      <span className="max-sm:sr-only">{label}</span>
     </button>
   )
 }

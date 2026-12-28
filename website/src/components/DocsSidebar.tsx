@@ -1,4 +1,4 @@
-import { buildRoute, routes, type PageId } from "../data/navigation";
+import { buildRoute, groups, pagePath, type PageId } from "../data/navigation";
 import type { Language, Translation } from "../i18n/types";
 
 type DocsSidebarProps = {
@@ -9,14 +9,22 @@ type DocsSidebarProps = {
 
 export function DocsSidebar({ t, language, activePage }: DocsSidebarProps) {
   return (
-    <aside className="docs-sidebar" aria-label="Documentation sections">
-      <nav>
-        {routes.map((route) => (
-          <a key={route.id} href={buildRoute(language, route.path)} className={activePage === route.id ? "active" : ""}>
-            {t.navigation[route.id]}
-          </a>
-        ))}
-      </nav>
-    </aside>
+    <nav className="docs-sidebar" aria-label={t.common.breadcrumbsHome}>
+      {groups.map(({ id, pages }) => (
+        <div key={id}>
+          <strong>{t.home[id]}</strong>
+          {pages.map((page) => (
+            <a
+              key={page}
+              href={buildRoute(language, pagePath(page))}
+              aria-current={activePage === page ? "page" : undefined}
+              className={activePage === page ? "active" : ""}
+            >
+              {t.navigation[page]}
+            </a>
+          ))}
+        </div>
+      ))}
+    </nav>
   );
 }

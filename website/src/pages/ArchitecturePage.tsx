@@ -1,60 +1,44 @@
-import type { Translation } from "../i18n/types";
+import type { Language, Translation } from "../i18n/types";
+import { buildRoute } from "../data/navigation";
 import { AlertFlow } from "../components/AlertFlow";
 import { ArchitectureDiagram } from "../components/ArchitectureDiagram";
 import { Callout } from "../components/Callout";
 import { CodeBlock } from "../components/CodeBlock";
+import { MotionDiagram } from "../components/MotionDiagram";
 
-type PageProps = { t: Translation };
+type PageProps = { t: Translation; language: Language };
 
 const architectureChart = `flowchart TD
-    K8s[Kubernetes workloads] --> Prometheus[Prometheus]
-    Prometheus --> Alertmanager[Alertmanager]
-    Alertmanager -->|Webhook /alert| Enricher[IncidentGPT Enricher]
-    Enricher -->|Range queries| Prometheus
-    Enricher -->|Pods, Nodes, Events| K8sAPI[Kubernetes API]
-    Enricher -->|Error excerpt| LogStore[(Log store)]
-    Enricher -->|Buffer and correlation| Redis[(Redis)]
-    Enricher -->|Masking| Sanitizer[Data Sanitizer]
-    Enricher -->|POST group /api/v1/ingest| Backend[IncidentGPT Backend]
-    Backend --> Redis
-    Backend -->|POST /incident-group| AIWorker[IncidentGPT AI Worker]
-    Backend --> UI[IncidentGPT Web UI]
-    AIWorker -->|Masking| Sanitizer
-    AIWorker -->|OpenAI-compatible API| LLM[OpenRouter / LLM]
-    AIWorker -->|Raw alerts and analysis| Telegram[Telegram Channel]
-    AIWorker -->|ANALYSIS_CALLBACK_URL| Backend
-    Telegram --> Discussion[Linked Discussion Group]`;
+    Alertmanager -->|POST /alert| Enricher
+    Enricher -->|/incident-raw| Worker[ai-worker]
+    Enricher -->|/api/v1/ingest| Backend
+    Backend -->|/incident-group| Worker
+    Backend --> Redis[(Redis)]
+    UI[Web UI] --> Backend
+    Enricher --> Sanitizer
+    Backend --> Sanitizer
+    Worker --> Sanitizer
+    Worker --> Telegram
+    Worker --> OpenRouter
+    classDef primary fill:#2c57ca,color:#fff,stroke:#2647ad
+    class Enricher,Backend,Worker primary`;
 
 const sequenceChart = `sequenceDiagram
-    participant AM as Alertmanager
-    participant EN as Enricher
-    participant PR as Prometheus
-    participant K8S as Kubernetes API
-    participant LG as Log store
-    participant RD as Redis
-    participant BE as Backend
-    participant AI as AI Worker
-    participant LLM as OpenRouter
-    participant TG as Telegram
-    AM->>EN: POST /alert
-    EN->>PR: query_range
-    PR-->>EN: metric samples
-    EN->>K8S: pods, nodes, events
-    K8S-->>EN: cluster context
-    EN->>LG: _search around startsAt
-    LG-->>EN: collapsed error excerpt
-    EN->>AI: POST /incident-raw
-    AI->>TG: publish raw alert
-    EN->>RD: save incident candidate
-    EN->>RD: wait CORR_SETTLE
-    RD-->>EN: grouped alerts
-    EN->>BE: POST /api/v1/ingest
-    BE->>RD: store incident
-    BE->>AI: POST /incident-group
-    AI->>LLM: request incident analysis
-    LLM-->>AI: probable cause and checks
-    AI->>TG: publish AI analysis
-    AI->>BE: ANALYSIS_CALLBACK_URL`;
+    participant E as Enricher
+    participant R as Redis
+    participant B as Backend
+    participant W as ai-worker
+    participant T as Telegram
+    E->>R: HSET grp:{namespace}
+    E->>W: POST /incident-raw
+    W->>T: sendMessage
+    Note over E,R: CORR_SETTLE
+    E->>R: HGETALL
+    E->>B: POST /api/v1/ingest
+    B->>R: SET
+    B->>W: POST /incident-group
+    W->>T: sendMessage
+    W->>B: ANALYSIS_CALLBACK_URL`;
 
 const pseudoCode = `key := "grp:" + alert.Namespace
 
@@ -65,13 +49,18 @@ if firstAlertInGroup {
     scheduleFlush(key, corrSettle)
 }`;
 
-export function ArchitecturePage({ t }: PageProps) {
+export function ArchitecturePage({ t, language }: PageProps) {
   const page = t.architecture;
   return (
     <article className="doc-page">
       <section id="system-map">
         <h2>{page.headings.systemMap}</h2>
-        <ArchitectureDiagram chart={architectureChart} fallbackTitle={page.diagramTitles.system} copyLabel={t.common.copy} copiedLabel={t.common.copied} />
+        <ArchitectureDiagram
+          chart={architectureChart}
+          fallbackTitle={page.diagramTitles.system}
+          copyLabel={t.common.copy}
+          copiedLabel={t.common.copied}
+        />
       </section>
       <section id="alert-flow">
         <h2>{page.headings.alertFlow}</h2>
@@ -84,10 +73,16 @@ export function ArchitecturePage({ t }: PageProps) {
       </section>
       <section id="sequence">
         <h2>{page.headings.sequence}</h2>
-        <ArchitectureDiagram chart={sequenceChart} fallbackTitle={page.diagramTitles.sequence} copyLabel={t.common.copy} copiedLabel={t.common.copied} />
+        <ArchitectureDiagram
+          chart={sequenceChart}
+          fallbackTitle={page.diagramTitles.sequence}
+          copyLabel={t.common.copy}
+          copiedLabel={t.common.copied}
+        />
       </section>
       <section id="correlation">
         <h2>{page.headings.correlation}</h2>
+        <MotionDiagram kind="grouping" labels={t.motion} />
         <div className="fact-grid">
           {page.correlationFacts.map((fact) => (
             <div key={fact.term}>
@@ -96,7 +91,12 @@ export function ArchitecturePage({ t }: PageProps) {
             </div>
           ))}
         </div>
-        <CodeBlock code={pseudoCode} language="go" copyLabel={t.common.copy} copiedLabel={t.common.copied} />
+        <CodeBlock
+          code={pseudoCode}
+          language="go"
+          copyLabel={t.common.copy}
+          copiedLabel={t.common.copied}
+        />
         <Callout title={page.correlationCallout.title} tone="warning">
           <p>{page.correlationCallout.body}</p>
         </Callout>
@@ -106,6 +106,7 @@ export function ArchitecturePage({ t }: PageProps) {
         {page.sanitizationParagraphs.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
+        <a href={buildRoute(language, "sanitizer")}>{t.navigation.sanitizer}</a>
       </section>
       <section id="failures">
         <h2>{page.headings.failures}</h2>

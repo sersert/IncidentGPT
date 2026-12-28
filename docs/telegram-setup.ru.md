@@ -509,7 +509,7 @@ https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/deleteWebhook?drop_pending_upda
 4. Откройте `API Token`.
 5. Отзовите старый токен.
 6. Создайте новый токен.
-7. Обновите Kubernetes Secret или `values-secret.yaml`.
+7. Обновите Kubernetes Secret.
 8. Перезапустите `ai-worker`.
 9. Удалите токен из Git history, если он был закоммичен.
 
@@ -518,34 +518,9 @@ https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/deleteWebhook?drop_pending_upda
 
 ## Шаг 10. Заполните Telegram-конфигурацию IncidentGPT
 
-В umbrella chart используется файл `deploy/incidentgpt/values.yaml`. Для секретов используйте отдельный локальный файл `values-secret.yaml`, который уже указан в `.gitignore`.
+Создайте Kubernetes Secret в пространстве имён релиза по [инструкции установки](../website/docs/ru/installation.md). Токен хранится в `incidentgpt-ai-worker` под ключом `TELEGRAM_BOT_TOKEN`. Значение `auth-shared-secret` должно совпадать с ключом в `incidentgpt-sanitizer`.
 
-Не копируйте демонстрационные ID и токены в production.
-
-Минимальный пример `values-secret.yaml`:
-
-```yaml
-ai-worker:
-  secretValues:
-    openrouterApiKey: "<OPENROUTER_API_KEY>"
-    telegramBotToken: "<TOKEN_FROM_BOTFATHER>"
-    sanitizerAuthSharedSecret: "<SAME_HMAC_SECRET_AS_SANITIZER>"
-
-  env:
-    TELEGRAM_CHANNEL_ID: "-1009876543210"
-    TELEGRAM_THREAD_CHAT_ID: "-1001234567890"
-
-incidentgpt-enricher:
-  secretValues:
-    sanitizerAuthSharedSecret: "<SAME_HMAC_SECRET_AS_SANITIZER>"
-
-incidentgpt-sanitizer:
-  secretValues:
-    hashKey: "<LONG_RANDOM_HASH_KEY>"
-    authSharedSecret: "<SAME_HMAC_SECRET_AS_SANITIZER>"
-```
-
-Если вы используете заранее созданный Kubernetes Secret, настройка может выглядеть так:
+В `values-local.yaml` укажите имя Secret и подставьте оба ID чатов. Сохраните остальные настройки установки.
 
 ```yaml
 ai-worker:
@@ -559,17 +534,6 @@ ai-worker:
     TELEGRAM_CHANNEL_ID: "-1009876543210"
     TELEGRAM_THREAD_CHAT_ID: "-1001234567890"
 ```
-
-Рекомендуемые строки в `.gitignore`:
-
-```gitignore
-values-secret.yaml
-*.secret.yaml
-.env
-.env.local
-```
-
-В текущем репозитории `values-secret.yaml`, `.env` и `.env.*` уже игнорируются. Если вы используете имя `prod.secret.yaml`, добавьте правило `*.secret.yaml`.
 
 ## Шаг 11. Проверьте бота до запуска IncidentGPT
 
@@ -641,8 +605,7 @@ helm dependency build deploy/incidentgpt
 helm upgrade --install incidentgpt ./deploy/incidentgpt \
   --namespace incidentgpt \
   --create-namespace \
-  -f deploy/incidentgpt/values.yaml \
-  -f values-secret.yaml
+  -f values-local.yaml
 ```
 
 Проверьте Pod:
@@ -686,7 +649,7 @@ kubectl logs -n incidentgpt deployment/ai-worker --follow
 - [ ] Получен ID группы с `type=supergroup`.
 - [ ] Получен ID канала с `type=channel`.
 - [ ] ID сохранены вместе со знаком минус.
-- [ ] `values-secret.yaml` добавлен в `.gitignore`.
+- [ ] Чарт ссылается на Secret бота через `ai-worker.secrets.existingSecret`.
 - [ ] `getMe` возвращает `ok=true`.
 - [ ] `sendMessage` в канал работает.
 - [ ] `sendMessage` в группу работает.
@@ -724,7 +687,7 @@ kubectl logs -n incidentgpt deployment/ai-worker --follow
 
 Причина: неверный токен, лишний пробел, перенос строки или токен был отозван.
 
-Исправление: скопируйте новый токен из BotFather, обновите Secret или `values-secret.yaml`, перезапустите `ai-worker`.
+Исправление: скопируйте новый токен из BotFather, обновите Secret, перезапустите `ai-worker`.
 
 ### `Bad Request: chat not found`
 
@@ -838,14 +801,14 @@ TELEGRAM_CHANNEL_ID: "-1009876543210"
 
 Симптом: Helm не применяет значения или Pod стартует без переменных.
 
-Причина: ключи `ai-worker`, `secretValues` и `env` находятся на неверном уровне.
+Причина: ключи `ai-worker`, `secrets` и `env` находятся на неверном уровне.
 
 Исправление: проверьте структуру:
 
 ```yaml
 ai-worker:
-  secretValues:
-    telegramBotToken: "<TOKEN_FROM_BOTFATHER>"
+  secrets:
+    existingSecret: incidentgpt-ai-worker
   env:
     TELEGRAM_CHANNEL_ID: "-1009876543210"
 ```
@@ -936,7 +899,7 @@ TELEGRAM_CHANNEL_ID: -1009876543210
 
 | Что получили | Куда вставить |
 |--------------|---------------|
-| Токен от BotFather | `TELEGRAM_BOT_TOKEN` или `ai-worker.secretValues.telegramBotToken` |
+| Токен от BotFather | Secret `incidentgpt-ai-worker`, ключ `TELEGRAM_BOT_TOKEN` |
 | `chat.id` объекта `type=channel` | `TELEGRAM_CHANNEL_ID` |
 | `chat.id` объекта `type=supergroup` | `TELEGRAM_THREAD_CHAT_ID` |
 | ID темы форума | Только в настройку `message_thread_id`, если такая настройка есть в вашем форке |

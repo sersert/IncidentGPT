@@ -1,3 +1,4 @@
+import { useLocale } from '@/i18n/LocaleProvider'
 import { BrandMark } from './BrandMark'
 import { NavLink } from 'react-router-dom'
 import {
@@ -29,24 +30,25 @@ interface SidebarProps {
 }
 
 export function Sidebar({ activeIncidents, warnings, mobile = false, onNavigate }: SidebarProps) {
+  const { t } = useLocale()
   const groups: { title: string; items: Item[] }[] = [
     {
-      title: 'Мониторинг',
+      title: t('Мониторинг'),
       items: [
-        { to: '/', label: 'Обзор', icon: LayoutDashboard, end: true },
-        { to: '/incidents', label: 'Инциденты', icon: AlertTriangle, count: activeIncidents },
-        { to: '/alerts', label: 'Алерты', icon: Bell },
-        { to: '/analytics', label: 'Аналитика', icon: BarChart3 },
-        { to: '/predictions', label: 'Прогнозы', icon: TrendingUp, count: warnings },
+        { to: '/', label: t('Обзор'), icon: LayoutDashboard, end: true },
+        { to: '/incidents', label: t('Инциденты'), icon: AlertTriangle, count: activeIncidents },
+        { to: '/alerts', label: t('Алерты'), icon: Bell },
+        { to: '/analytics', label: t('Аналитика'), icon: BarChart3 },
+        { to: '/predictions', label: t('Прогнозы'), icon: TrendingUp, count: warnings },
       ],
     },
     {
-      title: 'Настройки',
+      title: t('Настройки'),
       items: [
-        { to: '/operations', label: 'Состояние системы', icon: Activity },
-        { to: '/settings/integrations', label: 'Интеграции', icon: Plug },
-        { to: '/settings/llm', label: 'Модель', icon: Settings },
-        { to: '/evaluation', label: 'Тестирование моделей', icon: FlaskConical },
+        { to: '/operations', label: t('Состояние системы'), icon: Activity },
+        { to: '/settings/integrations', label: t('Интеграции'), icon: Plug },
+        { to: '/settings/llm', label: t('Модель'), icon: Settings },
+        { to: '/evaluation', label: t('Тестирование моделей'), icon: FlaskConical },
       ],
     },
   ]
@@ -66,7 +68,7 @@ export function Sidebar({ activeIncidents, warnings, mobile = false, onNavigate 
         <BrandMark size={26} />
         IncidentGPT
       </NavLink>
-      <nav aria-label="Основная навигация" className="min-h-0 space-y-8 overflow-y-auto">
+      <nav aria-label={t('Основная навигация')} className="min-h-0 space-y-8 overflow-y-auto">
         {groups.map((group) => (
           <div key={group.title}>
             <p className="mb-2 px-3 text-[11px] font-medium text-text-muted">{group.title}</p>
@@ -100,7 +102,7 @@ export function Sidebar({ activeIncidents, warnings, mobile = false, onNavigate 
         }
       >
         <BookOpen size={16} strokeWidth={1.6} />
-        Руководство
+        {t('Руководство')}
       </NavLink>
     </aside>
   )

@@ -7,11 +7,18 @@ import {
   Layers,
   FileText,
 } from "lucide-react";
-import type { Translation } from "../i18n/types";
+import type { Language, Translation } from "../i18n/types";
+import { buildRoute } from "../data/navigation";
 import { BrandMark } from "./BrandMark";
 
 /** An explicitly illustrative, local interaction. Never calls a product API. */
-export function IncidentPreview({ t }: { t: Translation }) {
+export function IncidentPreview({
+  t,
+  language,
+}: {
+  t: Translation;
+  language: Language;
+}) {
   const [active, setActive] = useState(0);
   const id = useId();
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -30,7 +37,7 @@ export function IncidentPreview({ t }: { t: Translation }) {
         <div className="preview-breadcrumb">
           {d.queue}
           <span>/</span>
-          <span>INC-2026-0042</span>
+          <span>INC-2026-0142</span>
         </div>
         <div className="preview-meta">
           <span className="severity">{d.severity}</span>
@@ -38,7 +45,7 @@ export function IncidentPreview({ t }: { t: Translation }) {
             <span className="status-dot" />
             {d.status}
           </span>
-          <span>shop / checkout</span>
+          <span>payments / payment-svc</span>
         </div>
         <h2>{d.title}</h2>
         <p className="preview-summary">{d.summary}</p>
@@ -100,10 +107,21 @@ export function IncidentPreview({ t }: { t: Translation }) {
             ))}
           </ul>
         </div>
-        <div className="preview-footer">
-          <span>{d.footer}</span>
+        <a
+          className="preview-footer"
+          href={
+            active === 2
+              ? buildRoute(language, "runbooks", "kubepodcrashlooping")
+              : buildRoute(language, "web-ui", "alerts-vs-incidents")
+          }
+        >
+          <span>
+            {active === 2
+              ? `${t.navigation.runbooks} · KubePodCrashLooping`
+              : d.footer}
+          </span>
           <ArrowUpRight size={16} aria-hidden="true" />
-        </div>
+        </a>
       </div>
       <p className="preview-note">{t.hero.demoNote}</p>
     </figure>

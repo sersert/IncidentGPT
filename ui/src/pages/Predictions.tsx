@@ -1,12 +1,14 @@
+import { useLocale } from '@/i18n/LocaleProvider'
 import { CheckCircle2, RefreshCw } from 'lucide-react'
 import { Card } from '@/components/ui/Card.tsx'
 import { Button } from '@/components/ui/Button.tsx'
 import { Skeleton } from '@/components/ui/Skeleton.tsx'
 import { EmptyState } from '@/components/ui/EmptyState.tsx'
 import { usePredictions, usePredictionSummary } from '@/hooks/usePredictions.ts'
-import { countOf, words } from '@/lib/plural.ts'
+import { words } from '@/lib/plural.ts'
 
 export function Predictions() {
+  const { t, countOf } = useLocale()
   const { data: predictions = [], isLoading, isFetching, refetch } = usePredictions()
   const { data: summary } = usePredictionSummary()
 
@@ -14,14 +16,14 @@ export function Predictions() {
     <div>
       <div className="mb-5 flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-[-0.02em]">Прогнозы</h1>
+          <h1 className="text-[22px] font-semibold tracking-[-0.02em]">{t('Прогнозы')}</h1>
           <p className="mt-0.5 text-[13px] text-text-muted">
-            Ресурсы, которые упрутся в предел, если тренд сохранится
+            {t('Ресурсы, которые упрутся в предел, если тренд сохранится')}
           </p>
         </div>
         <Button variant="secondary" size="sm" onClick={() => refetch()} disabled={isFetching}>
           <RefreshCw size={12} className={isFetching ? 'animate-spin' : ''} />
-          Обновить
+          {t('Обновить')}
         </Button>
       </div>
 
@@ -32,8 +34,8 @@ export function Predictions() {
       ) : predictions.length === 0 ? (
         <EmptyState
           icon={<CheckCircle2 size={36} className="text-status-resolved" />}
-          title="Все ресурсы в норме"
-          description="Ни один ресурс не приближается к пределу"
+          title={t('Все ресурсы в норме')}
+          description={t('Ни один ресурс не приближается к пределу')}
         />
       ) : (
         <div className="space-y-3">
@@ -49,7 +51,7 @@ export function Predictions() {
                   <span className={`tnum font-mono text-xs ${textTone}`}>
                     {p.current_value}
                     {p.current_unit} → {p.predicted_value}
-                    {p.current_unit} · предел через {p.time_to_critical}
+                    {p.current_unit} {t('· предел через')} {p.time_to_critical}
                   </span>
                 </div>
                 <div
@@ -67,7 +69,7 @@ export function Predictions() {
                 </div>
                 <p className="mt-2 text-[12.5px] text-text-secondary">{p.recommendation}</p>
                 <p className="mt-1 text-[11.5px] text-text-muted">
-                  рост {p.growth_rate} · {p.node} · {p.namespace}
+                  {t('рост')} {p.growth_rate} · {p.node} · {p.namespace}
                 </p>
               </Card>
             )
@@ -78,16 +80,16 @@ export function Predictions() {
       {summary && (
         <Card
           className="mt-3.5"
-          title="Загрузка нод"
+          title={t('Загрузка нод')}
           action={
             <span className="text-xs text-text-muted">
-              под наблюдением {countOf(summary.watched_count ?? 0, words.resource)}: диски и память нод
+              {t('под наблюдением')} {countOf(summary.watched_count ?? 0, words.resource)}{t(': диски и память нод')}
             </span>
           }
         >
           <div className="mb-3 flex items-center gap-2 text-[13px] text-status-resolved">
             <CheckCircle2 size={15} />
-            {countOf(summary.healthy_count, words.resource)} в пределах нормы
+            {countOf(summary.healthy_count, words.resource)} {t('в пределах нормы')}
           </div>
 
           {/* Показываем каждую ноду отдельно: среднее по кластеру скрывает
@@ -96,10 +98,10 @@ export function Predictions() {
             <table className="w-full text-left text-[13px]">
               <thead className="text-xs text-text-muted">
                 <tr>
-                  <th className="pb-2 font-medium">Нода</th>
+                  <th className="pb-2 font-medium">{t('Нода')}</th>
                   <th className="pb-2 font-medium">CPU</th>
-                  <th className="pb-2 font-medium">Память</th>
-                  <th className="pb-2 font-medium">Диск (самая полная ФС)</th>
+                  <th className="pb-2 font-medium">{t('Память')}</th>
+                  <th className="pb-2 font-medium">{t('Диск (самая полная ФС)')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -126,7 +128,7 @@ export function Predictions() {
                 {(summary.nodes ?? []).length === 0 && (
                   <tr>
                     <td colSpan={4} className="py-3 text-xs text-text-muted">
-                      Нет данных от Prometheus
+                      {t('Нет данных от Prometheus')}
                     </td>
                   </tr>
                 )}

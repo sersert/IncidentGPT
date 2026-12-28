@@ -1,3 +1,4 @@
+import { useLocale } from '@/i18n/LocaleProvider'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ChevronRight, RefreshCw, Check } from 'lucide-react'
 import { Button } from '@/components/ui/Button.tsx'
@@ -5,11 +6,12 @@ import { KPICard } from '@/components/KPICard.tsx'
 import { SeverityBadge } from '@/components/ui/Badge.tsx'
 import { Skeleton } from '@/components/ui/Skeleton.tsx'
 import { useDashboardStats, useActiveIncidents } from '@/hooks/useDashboard.ts'
-import { formatTime, timeAgo, formatDuration } from '@/lib/time.ts'
-import { countOf, words } from '@/lib/plural.ts'
+import { formatTime } from '@/lib/time'
+import { words } from '@/lib/plural.ts'
 
 const severityOrder = { critical: 0, warning: 1, info: 2, unknown: 3 }
 export function Dashboard() {
+  const { t, timeAgo, formatDuration, countOf } = useLocale()
   const statsQuery = useDashboardStats(),
     activeQuery = useActiveIncidents()
   const { data: stats, isLoading: statsLoading, isError: statsError } = statsQuery
@@ -30,16 +32,16 @@ export function Dashboard() {
     <div>
       <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="page-title">Обзор</h1>
-          <p className="page-description hidden sm:block">Инциденты и входящие сигналы</p>
+          <h1 className="page-title">{t('Обзор')}</h1>
+          <p className="page-description hidden sm:block">{t('Инциденты и входящие сигналы')}</p>
         </div>
         <div className="flex items-center gap-4">
           <span className="hidden text-xs text-text-muted sm:block">
             {statsError
-              ? 'Обновление не удалось'
+              ? t('Обновление не удалось')
               : statsQuery.dataUpdatedAt
-                ? `Обновлено в ${formatTime(new Date(statsQuery.dataUpdatedAt).toISOString())}`
-                : 'Загрузка…'}
+                ? t('Обновлено в {0}', formatTime(new Date(statsQuery.dataUpdatedAt).toISOString()))
+                : t('Загрузка…')}
           </span>
           <Button
             variant="secondary"
@@ -50,7 +52,7 @@ export function Dashboard() {
             }}
           >
             <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
-            Обновить
+            {t('Обновить')}
           </Button>
         </div>
       </div>
@@ -59,32 +61,32 @@ export function Dashboard() {
           role="alert"
           className="mb-5 border-l-2 border-severity-critical bg-severity-critical/5 px-4 py-3 text-sm"
         >
-          Метрики недоступны. Повторите загрузку или проверьте доступ.
+          {t('Метрики недоступны. Повторите загрузку или проверьте доступ.')}
         </p>
       )}
       <div className="metric-strip grid grid-cols-2 overflow-hidden rounded-lg border border-border-default bg-surface-secondary lg:grid-cols-4">
         <KPICard
-          label="Активные инциденты"
+          label={t('Активные инциденты')}
           value={statsError ? '—' : (stats?.active_incidents ?? 0)}
           hint={
             statsError
-              ? 'данные недоступны'
+              ? t('данные недоступны')
               : stats?.active_critical
-                ? `${stats.active_critical} с critical`
-                : 'критических нет'
+                ? t('{0} с critical', stats.active_critical)
+                : t('критических нет')
           }
           tone={statsError ? 'mute' : stats?.active_critical ? 'bad' : 'mute'}
           loading={statsLoading}
         />
         <KPICard
-          label="Алертов за сутки"
+          label={t('Алертов за сутки')}
           value={statsError ? '—' : (stats?.alerts_today ?? 0)}
-          hint={statsError ? 'данные недоступны' : 'получено от Alertmanager'}
+          hint={statsError ? t('данные недоступны') : t('получено от Alertmanager')}
           sparkline={statsError ? undefined : stats?.alerts_sparkline}
           loading={statsLoading}
         />
         <KPICard
-          label="Время обработки анализа"
+          label={t('Время обработки анализа')}
           value={
             !statsError && stats?.avg_analysis_time_sec != null
               ? formatDuration(stats.avg_analysis_time_sec)
@@ -92,20 +94,20 @@ export function Dashboard() {
           }
           hint={
             !statsError && stats?.avg_analysis_time_sec != null
-              ? 'среднее по завершённым'
-              : 'нет доступного измерения'
+              ? t('среднее по завершённым')
+              : t('нет доступного измерения')
           }
           loading={statsLoading}
         />
         <KPICard
-          label="Самый давний в выборке"
+          label={t('Самый давний в выборке')}
           value={oldest !== null ? formatDuration(oldest) : '—'}
           hint={
             activeError
-              ? 'список недоступен'
+              ? t('список недоступен')
               : oldest !== null
-                ? 'с регистрации инцидента'
-                : 'активных в выборке нет'
+                ? t('с регистрации инцидента')
+                : t('активных в выборке нет')
           }
           loading={activeLoading}
         />
@@ -116,21 +118,21 @@ export function Dashboard() {
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-soft px-5 py-4">
           <h2 id="active-heading" className="text-[15px] font-semibold tracking-tight">
-            Требуют внимания
+            {t('Требуют внимания')}
           </h2>
           <Link
             to="/incidents"
             className="inline-flex min-h-9 items-center gap-2 text-xs text-text-secondary hover:text-accent"
           >
-            Вся очередь
+            {t('Вся очередь')}
             <ArrowRight size={14} />
           </Link>
         </div>
         {activeError ? (
           <div role="alert" className="p-6 text-sm text-text-secondary">
-            Список недоступен. Отсутствие инцидентов не подтверждено.
+            {t('Список недоступен. Отсутствие инцидентов не подтверждено.')}
             <Button variant="secondary" className="mt-3" size="sm" onClick={() => activeQuery.refetch()}>
-              Повторить
+              {t('Повторить')}
             </Button>
           </div>
         ) : activeLoading ? (
@@ -142,18 +144,18 @@ export function Dashboard() {
         ) : prioritized.length === 0 ? (
           <div className="px-5 py-12 text-center">
             <Check size={20} className="mx-auto mb-3 text-status-resolved" />
-            <p className="text-sm font-medium">Активных инцидентов нет</p>
+            <p className="text-sm font-medium">{t('Активных инцидентов нет')}</p>
             <Link to="/alerts" className="mt-3 inline-block text-xs text-text-secondary hover:text-accent">
-              Посмотреть входящие алерты →
+              {t('Посмотреть входящие алерты →')}
             </Link>
           </div>
         ) : (
           <>
             <div className="hidden grid-cols-[90px_minmax(0,1fr)_125px_110px_16px] gap-4 border-b border-border-soft px-5 py-3 text-[11px] text-text-muted md:grid">
-              <span>Критичность</span>
-              <span>Инцидент</span>
+              <span>{t('Критичность')}</span>
+              <span>{t('Инцидент')}</span>
               <span>Namespace</span>
-              <span>Поступил</span>
+              <span>{t('Поступил')}</span>
               <span />
             </div>
             <div className="divide-y divide-border-soft">
@@ -177,7 +179,7 @@ export function Dashboard() {
                     </p>
                   </div>
                   <span className="hidden truncate text-xs text-text-secondary md:block">
-                    {incident.namespace || 'неизвестен'}
+                    {incident.namespace || t('неизвестен')}
                   </span>
                   <time dateTime={incident.created_at} className="hidden text-xs text-text-muted md:block">
                     {timeAgo(incident.created_at)}
@@ -185,7 +187,7 @@ export function Dashboard() {
                   <ChevronRight size={14} className="hidden text-text-muted md:block" />
                   <div className="flex flex-wrap items-center gap-3 text-[11px] text-text-muted md:hidden">
                     <SeverityBadge severity={incident.severity} />
-                    <span className="break-all">{incident.namespace || 'namespace неизвестен'}</span>
+                    <span className="break-all">{incident.namespace || t('namespace неизвестен')}</span>
                     <span className="ml-auto">{timeAgo(incident.created_at)}</span>
                   </div>
                 </Link>
@@ -194,15 +196,15 @@ export function Dashboard() {
           </>
         )}
         <p className="border-t border-border-soft px-5 py-3 text-[11px] text-text-muted">
-          До 10 последних активных инцидентов, по критичности и времени регистрации.
+          {t('До 10 последних активных инцидентов, по критичности и времени регистрации.')}
         </p>
       </section>
       <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-text-muted">
         <Link to="/incidents" className="hover:text-accent">
-          История инцидентов →
+          {t('История инцидентов →')}
         </Link>
         <Link to="/alerts" className="hover:text-accent">
-          Входящие алерты →
+          {t('Входящие алерты →')}
         </Link>
       </div>
     </div>

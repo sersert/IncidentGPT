@@ -1,0 +1,116 @@
+/* Shared with the SVGs used directly in GitHub Markdown. */
+.motion {
+  display: block;
+  container-type: inline-size;
+  margin-block: 22px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card-2);
+}
+.motion-picture,
+.motion-art,
+.motion-art svg {
+  display: block;
+}
+.motion-art svg {
+  width: 100%;
+  height: auto;
+}
+.motion[data-playing="false"] .motion-art * {
+  animation-play-state: paused !important;
+}
+:root[data-theme="dark"] .motion-art svg {
+  --paper: var(--card-2);
+  --card: #18263e;
+  --shade: #263e69;
+  --line: #415a7b;
+  --wire: #7192c0;
+  --ink: var(--text);
+  --blue: var(--ai);
+  --muted: #c0cee7;
+  --coral: #ff957e;
+  --gold: #ffd580;
+  --teal: #56decb;
+}
+.motion-caption,
+.motion-buttons,
+.motion-buttons button {
+  display: flex;
+  align-items: center;
+}
+.motion-caption {
+  position: relative;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px 7px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.4;
+  min-height: 46px;
+}
+.motion-buttons {
+  gap: 4px;
+}
+.motion-buttons button {
+  justify-content: center;
+  color: var(--ai);
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--card);
+}
+.motion-buttons button:hover {
+  background: var(--selection);
+}
+
+/* Stack the input and output on narrow screens. */
+@container (max-width: 559px) {
+  .motion-picture {
+    aspect-ratio: 506 / 610;
+    overflow: hidden;
+  }
+  .motion-art svg {
+    width: calc(100% * 960 / 506);
+    overflow: visible;
+  }
+  .motion-art .ig-backdrop,
+  .motion-art .ig-wires {
+    display: none;
+  }
+  .motion-art .ig-output {
+    transform: translate(-480px, 304px);
+  }
+  .motion .motion-art .ig-compact {
+    opacity: 1;
+  }
+  /* The sanitizer has two output cards and a shield between input and output. */
+  .motion[data-kind="sanitizer"] .motion-picture {
+    aspect-ratio: 420 / 840;
+  }
+  .motion-art svg.ig-san {
+    width: calc(100% * 960 / 420);
+  }
+  .motion-art .ig-san .ig-input {
+    transform: translateY(-58px);
+  }
+  .motion-art .ig-san .ig-gate {
+    transform: translate(-332px, 137px);
+  }
+  .motion-art .ig-san .ig-service {
+    transform: translate(114px, -63px);
+    font-size: 22px;
+  }
+  .motion-art .ig-san .ig-output {
+    transform: translate(-540px, 397px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-buttons {
+    display: none;
+  }
+}

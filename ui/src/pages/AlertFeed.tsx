@@ -1,3 +1,4 @@
+import { useLocale } from '@/i18n/LocaleProvider'
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AlertCircle, Link2, Unlink } from 'lucide-react'
@@ -7,17 +8,17 @@ import { Skeleton } from '@/components/ui/Skeleton.tsx'
 import { Button } from '@/components/ui/Button.tsx'
 import { Tooltip } from '@/components/ui/Tooltip.tsx'
 import { useAlerts } from '@/hooks/useAlerts.ts'
-import { timeAgo, formatDate } from '@/lib/time.ts'
-import { countOf, words } from '@/lib/plural.ts'
+import { words } from '@/lib/plural.ts'
 
 const FACETS = [
   { key: '', label: 'Все' },
   { key: 'grouped=true', label: 'В инцидентах' },
   { key: 'grouped=false', label: 'Без инцидента' },
   { key: 'status=firing', label: 'Горят' },
-]
+] as const
 
 export function AlertFeed() {
+  const { t, timeAgo, formatDate, countOf } = useLocale()
   const [searchParams, setSearchParams] = useSearchParams()
   const active = useMemo(() => {
     const g = searchParams.get('grouped')
@@ -42,9 +43,9 @@ export function AlertFeed() {
 
   return (
     <div>
-      <h1 className="text-[22px] font-semibold tracking-[-0.02em]">Алерты</h1>
+      <h1 className="text-[22px] font-semibold tracking-[-0.02em]">{t('Алерты')}</h1>
       <p className="mt-0.5 mb-5 text-[13px] text-text-muted">
-        Сырой поток от систем мониторинга. Связанные алерты собираются в инциденты.
+        {t('Сырой поток от систем мониторинга. Связанные алерты собираются в инциденты.')}
       </p>
 
       <div className="mb-2.5 flex flex-wrap items-center gap-2">
@@ -58,11 +59,11 @@ export function AlertFeed() {
                 : 'border-border-default bg-surface-secondary text-text-secondary hover:text-text-primary'
             }`}
           >
-            {f.label}
+            {t(f.label)}
           </button>
         ))}
         <span className="ml-auto text-xs text-text-muted">
-          {isLoading ? 'Загружаем…' : countOf(data?.total ?? alerts.length, words.alert)}
+          {isLoading ? t('Загружаем…') : countOf(data?.total ?? alerts.length, words.alert)}
         </span>
       </div>
 
@@ -75,13 +76,13 @@ export function AlertFeed() {
       ) : isError ? (
         <div className="flex flex-col items-center gap-3 rounded-[10px] border border-severity-critical/30 bg-severity-critical/5 py-12">
           <AlertCircle size={22} className="text-severity-critical" />
-          <p className="text-sm text-text-secondary">Не удалось загрузить алерты</p>
+          <p className="text-sm text-text-secondary">{t('Не удалось загрузить алерты')}</p>
           <Button variant="secondary" size="sm" onClick={() => refetch()}>
-            Повторить
+            {t('Повторить')}
           </Button>
         </div>
       ) : alerts.length === 0 ? (
-        <EmptyState title="Алертов нет" description="Под выбранный фильтр ничего не подошло" />
+        <EmptyState title={t('Алертов нет')} description={t('Под выбранный фильтр ничего не подошло')} />
       ) : (
         <div className="flex flex-col gap-1.5">
           {alerts.map((a) => (
@@ -98,9 +99,9 @@ export function AlertFeed() {
                   <span className="text-[13.5px] font-semibold">{a.alertname}</span>
                   <SeverityBadge severity={a.severity} />
                   {a.discarded && (
-                    <Tooltip content={a.discard_reason || 'Не относится к первопричине'}>
+                    <Tooltip content={a.discard_reason || t('Не относится к первопричине')}>
                       <span className="rounded-md bg-surface-tertiary px-[7px] py-0.5 text-[11px] text-text-muted">
-                        отброшен как шум
+                        {t('отброшен как шум')}
                       </span>
                     </Tooltip>
                   )}
@@ -124,7 +125,7 @@ export function AlertFeed() {
                     </Link>
                   ) : (
                     <span className="inline-flex items-center gap-1">
-                      <Unlink size={10} />в инцидент не собран
+                      <Unlink size={10} />{t('в инцидент не собран')}
                     </span>
                   )}
                 </div>

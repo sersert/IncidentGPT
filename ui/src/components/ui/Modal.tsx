@@ -1,3 +1,4 @@
+import { useLocale } from '@/i18n/LocaleProvider'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 
@@ -18,6 +19,7 @@ export function Modal({
   children: ReactNode
   footer?: ReactNode
 }) {
+  const { t } = useLocale()
   const ref = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -41,7 +43,7 @@ export function Modal({
         <h2 className="text-sm font-semibold tracking-[-0.01em]">{title}</h2>
         <button
           onClick={onClose}
-          aria-label="Закрыть"
+          aria-label={t('Закрыть')}
           className="ml-auto rounded-md p-1 text-text-muted transition-colors hover:bg-surface-tertiary hover:text-text-primary"
         >
           <X size={14} />

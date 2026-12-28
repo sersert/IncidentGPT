@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: incidentgpt-preview-runbooks
+  namespace: incidentgpt
+data:
+  kubepodcrashlooping.md: |
+    # KubePodCrashLooping
+    Identify the container in the alert. Check its last exit reason
+    and its previous logs before the pod is replaced.
+    For OOMKilled, compare the memory graph with the container limit
+    and check for memory pressure on the node.
+    Confirm that restarts stop and the replicas stay Ready.
+  kubedeploymentreplicasmismatch.md: |
+    # KubeDeploymentReplicasMismatch
+    Compare desired and available replicas. Check the new ReplicaSet
+    for FailedCreate and the affected pods for scheduling errors.
+    If only the new image fails, send the release owner the image tags
+    and the time of the first failure.
+    Confirm that rollout completes and all desired replicas are available.
+  http5xxratehigh.md: |
+    # HTTP5xxRateHigh
+    Compare ingress and application 5xx counts over the same window.
+    Check request volume and the ready endpoints of the Service.
+    If errors persist, send the affected route and a request ID to
+    the service owner. Confirm recovery under normal traffic.

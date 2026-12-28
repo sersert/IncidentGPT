@@ -12,9 +12,13 @@ for (const language of ["en", "ru"]) {
     });
     for (const route of [
       "",
+      "quickstart",
       "installation",
       "configuration",
+      "sanitizer",
+      "cookbook",
       "web-ui",
+      "runbooks",
       "logs",
       "examples",
       "troubleshooting",
@@ -24,6 +28,24 @@ for (const language of ["en", "ru"]) {
       await page.goto(`./#/${language}/${route}`);
       await expect(page.locator("html")).toHaveAttribute("lang", language);
       await expect(page.locator("h1")).toBeVisible();
+      if (route === "web-ui" || route === "") {
+        const images = page.locator("main img");
+        await expect(images).toHaveCount(route === "web-ui" ? 2 : 1);
+        for (const img of await images.all()) {
+          await img.scrollIntoViewIfNeeded();
+          await expect
+            .poll(() =>
+              img.evaluate((node) => (node as HTMLImageElement).naturalWidth),
+            )
+            .toBeGreaterThan(0);
+          expect(await img.getAttribute("src")).toMatch(
+            /^\/IncidentGPT\/images\//,
+          );
+        }
+        await page.evaluate(() =>
+          window.scrollTo({ top: 0, behavior: "instant" }),
+        );
+      }
       await expect(page.locator("h1")).not.toBeEmpty();
       expect(
         await page.evaluate(

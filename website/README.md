@@ -1,75 +1,71 @@
-# IncidentGPT Website
+# IncidentGPT documentation site
 
-Static documentation site for IncidentGPT. The site is built with Vite, React, TypeScript, Mermaid and Lucide icons, and is designed for GitHub Pages.
+The site builds with Vite, React and TypeScript. GitHub Pages serves the production bundle from [sersert.github.io/IncidentGPT](https://sersert.github.io/IncidentGPT/). The separate [operator UI](../ui/README.md) connects to the incident API. The example on this site runs entirely in the browser.
 
-## Local Development
+The home page opens in Russian if the browser’s preferred language is Russian (`ru` or a regional variant such as `ru-KZ`). Otherwise it opens in English. Choose **RU** or **EN** to save your preference for future visits. A link with `#/ru` or `#/en` opens that translation without changing your preference.
+
+## Edit a guide
+
+1. Edit the matching Markdown files in [docs/en](docs/en/) and [docs/ru](docs/ru/). Keep the title and introductory paragraph in plain text.
+2. Give each second-level heading a stable ID in an HTML comment. Use the same IDs and order in both languages.
+
+```markdown
+# Install with Helm
+
+Use an isolated Kubernetes cluster.
+
+## Build the images <!-- images -->
+```
+
+The section URL is `#/en/installation?s=images`. Links to sibling guides such as `[Test alerts](examples.md)` stay in the selected language. Reference files under the repository’s `docs/` directory with `../../../docs/`. Use `../../public/images/` for screenshots. The site and GitHub render the same sources.
+
+For a runbook, use the exact alert name as the heading. Put the lowercase ID comment on the next line so GitHub generates an anchor without a trailing hyphen. The enricher builds URLs such as `#/en/runbooks/kubepodcrashlooping`. Keep the short versions in [the English ConfigMap](../docs/examples/runbooks.en.yaml) and [the Russian ConfigMap](../docs/examples/runbooks.ru.yaml) in sync.
+
+Navigation is in `src/data/navigation.ts`. The interactive architecture and configuration pages use `src/i18n/`, `src/data/` and `src/lib/generator.ts`. Update `referenceSections` in `src/data/guides.ts` when you change their headings.
+
+## Preview locally
+
+Use Node.js 22 and a POSIX shell. For Go, install the toolchain pinned in [preview/go.mod](preview/go.mod). Both CI and Pages read this file. The preview module requires Go 1.25 or later because it imports the AI worker. The [standalone sanitizer](../sanitizer/go.mod) has a lower minimum.
+
+Run these commands from `website/`.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-## Production Build
+To show the sign-in link, set `VITE_PRODUCT_URL` to an HTTP or HTTPS instance URL without credentials. The Pages workflow reads the repository variable `INCIDENTGPT_PRODUCT_URL`. Only the upstream repository has a fallback address. Theme and language preferences stay in the browser.
+
+The README screenshots in `docs/images/` at the repository root show `#/en` in light mode and `#/ru` in dark mode. Capture the Pages build at 1360 × 876 with reduced motion enabled and save as lossless WebP.
+
+GitHub and the site share [grouping.svg](public/images/grouping.svg), [log-excerpt.svg](public/images/log-excerpt.svg) and [sanitizer.svg](public/images/sanitizer.svg). In a guide, use a Markdown image with localized alt text and a relative path such as `../../public/images/sanitizer.svg`. The site adds playback controls and stacks the diagram on narrow screens. Keep the result readable with reduced motion enabled.
+
+## Test the sanitizer in the browser
+
+Open `#/en/sanitizer?s=playground` or `#/ru/sanitizer?s=playground`. The first section runs the [Go masking engine](../sanitizer/internal/masking/masking.go) in a dedicated Web Worker. A single alert uses the [worker’s formatters](../ai-worker/alertfmt/alert.go). Arrays, unknown fields and other JSON use the two destination policies directly. The separate `sanitizer-example` table still compares the fixed sample across six destinations and three IP modes.
+
+The `predev` and `prebuild` scripts compile [the preview](preview/) to WebAssembly and copy the matching Go runtime into `public/sanitizer/`. These generated files stay out of Git. Restart the dev server after changing Go code. Only the sanitizer guide loads these assets.
+
+Keep the input in memory. The editor sends up to 64 KiB to the worker with `postMessage`. It needs no server endpoint or signing key. To check this, let the example load, take the browser offline and edit `recent_logs`. Only the model prompt should change. Reload online to reset the sample.
+
+## Preview a branch on a fork
+
+In the fork’s Pages settings, select **GitHub Actions**. Allow the feature branch in the `github-pages` environment, then run **Deploy GitHub Pages** from that branch. This publishes to the fork’s Pages URL. Run the workflow again to refresh it after a push.
+
+For branches other than `main`, the workflow sets `VITE_DOCS_SOURCE` so **View source** and sample files open at the deployed commit. The project link still points to the upstream repository.
+
+## Verify the Pages build
 
 ```bash
-npm run build
-npm run preview
+npm run lint
+npm run typecheck
+(cd preview && go test ./...)
+npm test
+VITE_BASE_PATH=/IncidentGPT/ npm run build
+npx playwright install chromium
+npm run test:browser
 ```
 
-The build output is written to `dist/`.
+Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an installed Chromium browser. Playwright starts a local preview under the production path and checks both languages on desktop and mobile.
 
-## GitHub Pages
-
-The repository workflow in `.github/workflows/pages.yml` installs dependencies inside `website/`, runs checks, builds the site and deploys `website/dist` through GitHub Pages Actions.
-
-`vite.config.ts` uses the repository name as the base path during GitHub Actions, so the expected project URL is:
-
-```text
-https://sersert.github.io/IncidentGPT/
-```
-
-Routing uses hash URLs such as `#/en/installation` and `#/ru/installation`, which avoids refresh-time 404s on GitHub Pages.
-
-## Content Updates
-
-- Pages live in `src/pages/`.
-- Shared UI lives in `src/components/`.
-- Navigation and configuration tables live in `src/data/`.
-- Localization dictionaries live in `src/i18n/`.
-- YAML generation logic lives in `src/lib/generator.ts`.
-
-## Design System
-
-The main CSS variables are in `src/styles/globals.css`:
-
-- `--bg`, `--surface`, `--card`, `--border`
-- `--text`, `--muted`
-- `--ai`, `--k8s`, `--prom`
-- `--success`, `--warning`, `--error`
-
-The site shares the operator UI’s `[i]` mark, surface palette, blue accent and semantic status colors. The interactive incident example contains illustrative data and makes no product API calls.
-
-The site supports dark, light and system themes. The selected theme and language are stored only in localStorage.
-
-## Ссылка на рабочий инстанс
-
-`VITE_PRODUCT_URL=https://incident.example npm run build` включает кнопки входа и
-перехода в продукт. Без переменной, при некорректном URL или URL с credentials
-кнопки скрыты. Поддерживаются HTTP/HTTPS. В workflow Pages только основной
-репозиторий имеет свой адрес по умолчанию; форки задают собственную repository
-variable `INCIDENTGPT_PRODUCT_URL` либо оставляют её пустой.
-
-Ссылки на разделы имеют вид `#/ru/configuration?s=generator`: их можно копировать,
-открывать в новой вкладке и использовать после перезагрузки.
-
-## Браузерные регрессии
-
-Соберите `VITE_BASE_PATH=/IncidentGPT/ npm run build`, затем выполните
-`npx playwright install chromium` и `npm run test:browser`. Проверяются прямые
-ссылки на разделы, reload/new tab, Escape и восстановление фокуса мобильного
-меню, RU/EN, все страницы, загрузка ресурсов, отсутствие горизонтального
-переполнения, вкладки примера и темы. В CI собирается отдельный статический
-кандидат с `/IncidentGPT/`, адресом продукта из настроек Pages и SHA-256
-манифестом. Bundle, результаты и снимки экрана сохраняются в артефакт на 7 дней.
-PR не публикует Pages. CI использует Chromium; локально можно задать
-`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` на существующий Chromium-браузер.
+The [CI workflow](../.github/workflows/ci.yml) saves the candidate commit, checksums, screenshots and bundle as `github-pages-candidate` for seven days. The [Pages workflow](../.github/workflows/pages.yml) publishes `website/dist` on changes to the site on `main`.

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="274" viewBox="0 0 1120 274" role="img" aria-labelledby="title desc">
+  <title id="title">IncidentGPT alert delivery</title>
+  <desc id="desc">Alertmanager sends an alert to the enricher. The worker forwards individual alerts to Telegram. The backend saves grouped alerts in Redis for the web UI and sends the group to the worker for analysis. The worker posts the draft back to the backend.</desc>
+  <style>
+    .signal { opacity: 0; stroke-dasharray: 8 120; stroke-linecap: round; stroke-width: 7; fill: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes send {
+        0% { stroke-dashoffset: 9; opacity: 0; }
+        1%, 11% { opacity: 1; }
+        12%, 100% { stroke-dashoffset: -100; opacity: 0; }
+      }
+      @keyframes receive {
+        0%, 19%, 100% { opacity: 0; }
+        4%, 10% { opacity: .95; }
+      }
+      .signal { animation: send 8s linear infinite; }
+      .active { animation: receive 8s ease infinite; }
+    }
+  </style>
+  <defs>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1" fill="#ccdaf2"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="m0 0 10 5-10 5Z" fill="#4f72c3"/>
+    </marker>
+    <path id="webhook" pathLength="100" d="M253 134H305"/>
+    <path id="raw" pathLength="100" d="M418 74V58Q418 46 430 46H961Q973 46 973 58V72"/>
+    <path id="group" pathLength="100" d="M531 134H583"/>
+    <path id="forward" pathLength="100" d="M809 134H862"/>
+    <path id="analysis" pathLength="100" d="M974 194V210Q974 222 962 222H708Q696 222 696 210V196"/>
+    <rect id="highlight" width="224" height="120" rx="15" y="74" stroke-width="3" fill="none"/>
+    <g id="card"><rect y="74" width="224" height="120" rx="15" fill="#fff" stroke="#cfdbf1" stroke-width="1.5"/></g>
+  </defs>
+  <rect width="1120" height="274" rx="22" fill="#f3f7ff"/>
+  <rect width="1120" height="274" rx="22" fill="url(#dots)"/>
+  <g stroke="#4f72c3" stroke-width="2.5" marker-end="url(#arrow)" fill="none">
+    <use href="#webhook"/><use href="#raw"/><use href="#group"/><use href="#forward"/><use href="#analysis"/>
+  </g>
+  <g>
+    <use class="signal" href="#webhook" stroke="#e56c15" style="animation-delay:.4s"/>
+    <use class="signal" href="#raw" stroke="#1576ef" style="animation-delay:1.6s"/>
+    <use class="signal" href="#group" stroke="#2b5ae8" style="animation-delay:3.1s"/>
+    <use class="signal" href="#forward" stroke="#2b5ae8" style="animation-delay:4.4s"/>
+    <use class="signal" href="#analysis" stroke="#049585" style="animation-delay:6s"/>
+  </g>
+  <g font-family="-apple-system,Segoe UI,Arial,sans-serif" text-anchor="middle" fill="#16294d">
+    <text x="696" y="32" font-size="18" fill="#244fb4">Individual alert</text>
+    <text x="836" y="251" font-size="18" fill="#06786a">Draft analysis</text>
+    <use href="#card" x="28"/><use href="#card" x="306"/><use href="#card" x="584"/><use href="#card" x="862"/>
+    <g opacity="0" class="active" stroke="#e56c15"><use href="#highlight" x="28"/></g>
+    <g opacity="0" class="active" stroke="#3268ed" style="animation-delay:1.12s"><use href="#highlight" x="306"/></g>
+    <g opacity="0" class="active" stroke="#1576ef" style="animation-delay:2.28s"><use href="#highlight" x="862"/></g>
+    <g opacity="0" class="active" stroke="#3268ed" style="animation-delay:3.84s"><use href="#highlight" x="584"/></g>
+    <g opacity="0" class="active" stroke="#3268ed" style="animation-delay:5.12s"><use href="#highlight" x="862"/></g>
+    <g opacity="0" class="active" stroke="#049585" style="animation-delay:6.72s"><use href="#highlight" x="584"/></g>
+    <g transform="translate(0 106)" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M122 1H131L136-11 144 11 150-5 154 1H160" stroke="#db681a"/>
+      <path d="m418-13 16 8-16 8-16-8Zm-16 16 16 8 16-8m-32 8 16 8 16-8" stroke="#2864e3"/>
+      <g stroke="#078c81"><ellipse cx="696" cy="-8" rx="14" ry="5"/><path d="M682-8V9C682 16 710 16 710 9V-8M682 0C682 7 710 7 710 0"/></g>
+      <path d="m958 0 32-13-6 27-12-9 8-8-11 6Z" fill="#2885db" stroke="#2885db"/>
+    </g>
+    <g font-weight="600" font-size="23">
+      <text x="140" y="149">Alertmanager</text><text x="418" y="149">Enricher</text>
+      <text x="696" y="149">Backend</text><text x="974" y="149">AI worker</text>
+    </g>
+    <g fill="#475d81" font-size="17">
+      <text x="140" y="175">POST /alert</text><text x="418" y="175">Metrics and events</text>
+      <text x="696" y="175">Redis and web UI</text><text x="974" y="175">Telegram and model</text>
+    </g>
+  </g>
+</svg>

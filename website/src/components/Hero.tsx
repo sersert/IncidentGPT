@@ -1,8 +1,6 @@
-import { ArrowRight, Github } from "lucide-react";
+import { ArrowRight, Terminal } from "lucide-react";
 import type { Language, Translation } from "../i18n/types";
 import { buildRoute } from "../data/navigation";
-import { productUrl } from "../lib/product";
-import { IncidentPreview } from "./IncidentPreview";
 
 type HeroProps = { t: Translation; language: Language };
 
@@ -10,44 +8,30 @@ export function Hero({ t, language }: HeroProps) {
   return (
     <section className="hero-section">
       <div className="hero-copy">
-        <p className="eyebrow">
-          <span className="status-dot" />
-          {t.hero.eyebrow}
-        </p>
-        <h1>{t.hero.title}</h1>
+        <p className="eyebrow">{t.common.breadcrumbsHome}</p>
+        <h1>IncidentGPT</h1>
         <p className="hero-description">{t.hero.description}</p>
         <div className="hero-actions">
-          {productUrl ? (
-            <a
-              className="button primary"
-              href={productUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {t.common.signIn}
-              <ArrowRight size={16} />
-            </a>
-          ) : null}
           <a
-            className={productUrl ? "button" : "button primary"}
-            href={buildRoute(language, "installation")}
+            className="button primary"
+            href={buildRoute(language, "quickstart")}
           >
-            {t.hero.installButton}
+            <Terminal size={18} />
+            {t.hero.local}
+          </a>
+          <a className="button" href={buildRoute(language, "installation")}>
+            {t.hero.helm}
             <ArrowRight size={16} />
           </a>
-          <a
-            className="button"
-            href="https://github.com/sersert/IncidentGPT"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <Github size={17} />
-            {t.hero.githubButton}
-          </a>
         </div>
-        <p className="hero-caption">{t.home.humanNote}</p>
       </div>
-      <IncidentPreview t={t} />
+      <img
+        className="hero-illustration"
+        src={`${import.meta.env.BASE_URL}images/cluster.svg`}
+        alt=""
+        width="600"
+        height="380"
+      />
     </section>
   );
 }

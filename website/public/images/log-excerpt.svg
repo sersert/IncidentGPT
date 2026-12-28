@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ig-logs" width="960" height="310" viewBox="0 0 960 310" role="img" aria-labelledby="logs-title logs-desc">
+  <title id="logs-title">Five log lines from one pod become two groups</title>
+  <desc id="logs-desc">The enricher ignores the INFO line, counts three matching ERROR lines and keeps the WARN line. A sample of each group goes into the excerpt.</desc>
+  <style>
+    .ig-logs {
+      --paper: #f2f6ff; --card: #fff; --line: #ccdaef; --ink: #142f54;
+      --blue: #305fdc; --wire: #a7bce2; --coral: #de604b; --gold: #c68319;
+      font: 500 18px ui-monospace, Menlo, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root.ig-logs {
+        --paper: #152237; --card: #1d304c; --line: #395678; --ink: #edf3ff;
+        --blue: #94b5ff; --wire: #6080ae; --coral: #ff9079; --gold: #f2b64c;
+      }
+    }
+    .ig-logs .ig-compact, .ig-logs .packet, .ig-logs .count-1, .ig-logs .count-2, .ig-logs .cursor { opacity: 0 }
+    .ig-logs .packet { stroke-dasharray: 12 120; stroke-width: 7 }
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes logs-transfer {
+        0% { stroke-dashoffset: 13; opacity: 0 }
+        2%, 11% { opacity: 1 }
+        13%, 100% { stroke-dashoffset: -100; opacity: 0 }
+      }
+      @keyframes logs-read {
+        0% { opacity: 0 }
+        2%, 70% { opacity: 1 }
+        0%, 12% { transform: translateY(0) }
+        15%, 27% { transform: translateY(40px) }
+        30%, 42% { transform: translateY(80px) }
+        45%, 57% { transform: translateY(120px) }
+        60%, 100% { transform: translateY(160px) }
+        76%, 100% { opacity: 0 }
+      }
+      @keyframes logs-first { 0%, 42.99% { opacity: 1 } 43%, 100% { opacity: 0 } }
+      @keyframes logs-second { 0%, 42.99%, 58%, 100% { opacity: 0 } 43%, 57.99% { opacity: 1 } }
+      @keyframes logs-third { 0%, 57.99% { opacity: 0 } 58%, 100% { opacity: 1 } }
+      @keyframes logs-drop { 0%, 25%, 48%, 100% { opacity: .6 } 28%, 39% { opacity: 1 } }
+      @keyframes logs-accept { 0%, 70%, 98%, 100% { transform: translateX(0) } 75%, 86% { transform: translateX(5px) } }
+      .ig-logs .packet { animation: logs-transfer 8s linear infinite }
+      .ig-logs .cursor { animation: logs-read 8s ease infinite }
+      .ig-logs .count-1 { animation: logs-first 8s linear infinite }
+      .ig-logs .count-2 { animation: logs-second 8s linear infinite }
+      .ig-logs .count-3 { animation: logs-third 8s linear infinite }
+      .ig-logs .drop { animation: logs-drop 8s ease infinite }
+      .ig-logs .warning { animation: logs-accept 8s ease infinite }
+    }
+  </style>
+  <defs>
+    <pattern id="log-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1" fill="var(--wire)" opacity=".52"/>
+    </pattern>
+    <path id="log-one" d="M484 86H649" pathLength="100"/>
+    <path id="log-ignore" d="M484 126H530" pathLength="100"/>
+    <path id="log-two" d="M484 166H508C579 166 552 86 624 86H649" pathLength="100"/>
+    <path id="log-three" d="M484 206H508C601 206 573 86 624 86H649" pathLength="100"/>
+    <path id="log-warning" d="M484 246H522C590 246 558 221 632 221H649" pathLength="100"/>
+  </defs>
+  <g class="ig-backdrop">
+    <rect width="960" height="310" rx="20" fill="var(--paper)"/>
+    <rect width="960" height="310" rx="20" fill="url(#log-grid)"/>
+  </g>
+  <g class="ig-wires" fill="none" stroke-width="2.5" stroke-linecap="round">
+    <g stroke="var(--coral)">
+      <g opacity=".58"><use href="#log-one"/><use href="#log-two"/><use href="#log-three"/></g>
+      <use class="packet" href="#log-one"/>
+      <use class="packet" href="#log-two" style="animation-delay:2.4s"/>
+      <use class="packet" href="#log-three" style="animation-delay:3.6s"/>
+      <path d="m640 79 9 7-9 7"/>
+    </g>
+    <g stroke="var(--gold)">
+      <use href="#log-warning" opacity=".66"/>
+      <use class="packet" href="#log-warning" style="animation-delay:4.8s"/>
+      <path d="m640 214 9 7-9 7"/>
+    </g>
+    <g stroke="#8595b1">
+      <use href="#log-ignore" stroke-dasharray="4 6"/>
+      <use class="packet" href="#log-ignore" style="animation-delay:1.2s"/>
+      <path class="drop" d="m537 120 12 12m0-12-12 12" stroke-width="3"/>
+    </g>
+  </g>
+  <g>
+    <rect x="22" y="20" width="462" height="270" rx="16" fill="#132541" stroke="#304769"/>
+    <path d="M22 63H484" stroke="#3c506e" stroke-width="1.5"/>
+    <path d="m45 36 6 6-6 6m11 0h9" fill="none" stroke="#85b7ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="82" y="48" fill="#c4d8fa" font-size="17">pod/payment-svc-7f8b9c-x2k4j</text>
+    <g class="cursor">
+      <rect x="23" y="68" width="460" height="36" fill="#84b4ff" opacity=".15"/>
+      <rect x="22" y="68" width="4" height="36" rx="2" fill="#80b3ff"/>
+    </g>
+    <g fill="#acbfdf">
+      <text x="45" y="93">14:22:03</text>
+      <text x="45" y="133">14:22:02</text>
+      <text x="45" y="173">14:22:01</text>
+      <text x="45" y="213">14:22:00</text>
+      <text x="45" y="253">14:21:59</text>
+    </g>
+    <g font-weight="700" fill="#ff957e">
+      <text x="166" y="93">ERROR</text>
+      <text x="166" y="133" fill="#acbfdf">INFO</text>
+      <text x="166" y="173">ERROR</text>
+      <text x="166" y="213">ERROR</text>
+      <text x="166" y="253" fill="#ffd580">WARN</text>
+    </g>
+    <g fill="#f5f8ff">
+      <text x="253" y="93">DB timeout</text>
+      <text x="253" y="133" fill="#acbfdf">GET /ready 200</text>
+      <text x="253" y="173">DB timeout</text>
+      <text x="253" y="213">DB timeout</text>
+      <text x="253" y="253">retry 1</text>
+    </g>
+  </g>
+  <path class="ig-compact" d="M253 299V322M244 313L253 322 262 313" stroke="var(--blue)" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <g class="ig-output">
+    <g class="ig-compact" fill="none" stroke-width="3" stroke-linecap="round">
+      <path d="M530 132H564C583 132 567 86 593 86H649M640 79L649 86 640 93" stroke="var(--coral)"/>
+      <path d="M530 158H564C583 158 567 221 593 221H649M640 214L649 221 640 228" stroke="var(--gold)"/>
+      <path class="drop" d="M530 184H553m-2-6 12 12m0-12-12 12" stroke="#8595b1"/>
+    </g>
+    <rect x="663" y="33" width="273" height="106" rx="14" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
+    <rect x="684" y="49" width="84" height="30" rx="7" fill="#ffede7"/>
+    <text x="696" y="70" fill="#b33421" font-weight="700">ERROR</text>
+    <text x="685" y="114" fill="var(--ink)" font-size="22">DB timeout</text>
+    <g fill="var(--coral)" font-weight="700" font-size="25" text-anchor="end">
+      <text x="914" y="75" class="count-1">×1</text>
+      <text x="914" y="75" class="count-2">×2</text>
+      <text x="914" y="75" class="count-3">×3</text>
+    </g>
+    <g class="warning">
+      <rect x="663" y="168" width="273" height="106" rx="14" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
+      <rect x="684" y="184" width="72" height="30" rx="7" fill="#fff0cc"/>
+      <text x="696" y="205" fill="#874909" font-weight="700">WARN</text>
+      <text x="685" y="249" fill="var(--ink)" font-size="22">retry 1</text>
+      <text x="914" y="210" text-anchor="end" fill="var(--gold)" font-weight="700" font-size="25">×1</text>
+    </g>
+  </g>
+</svg>

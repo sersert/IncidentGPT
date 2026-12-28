@@ -1,3 +1,4 @@
+import { useLocale } from '@/i18n/LocaleProvider'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Search, X, AlertCircle, RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react'
@@ -7,8 +8,7 @@ import { EmptyState } from '@/components/ui/EmptyState.tsx'
 import { Skeleton } from '@/components/ui/Skeleton.tsx'
 import { Button } from '@/components/ui/Button.tsx'
 import { useIncidents } from '@/hooks/useIncidents.ts'
-import { formatDate, timeAgo } from '@/lib/time.ts'
-import { countOf, words } from '@/lib/plural.ts'
+import { words } from '@/lib/plural.ts'
 
 const statuses = [
   { value: '', label: 'Все' },
@@ -16,7 +16,7 @@ const statuses = [
   { value: 'acknowledged', label: 'В работе' },
   { value: 'resolved', label: 'Закрытые' },
   { value: 'muted', label: 'Заглушённые' },
-]
+] as const
 const PAGE_SIZE = 25
 
 function Highlight({ text, query }: { text: string; query: string }) {
@@ -34,6 +34,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
 }
 
 function IncidentRow({ incident, query }: { incident: Incident; query: string }) {
+  const { t, timeAgo, formatDate, countOf } = useLocale()
   return (
     <Link
       to={`/incidents/${encodeURIComponent(incident.id)}`}
@@ -42,9 +43,9 @@ function IncidentRow({ incident, query }: { incident: Incident; query: string })
       <div className="min-w-0">
         <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-text-muted">
           <span className="font-mono">{incident.id}</span>
-          <span className="break-all">{incident.namespace || 'namespace неизвестен'}</span>
+          <span className="break-all">{incident.namespace || t('namespace неизвестен')}</span>
           <span>{countOf(incident.alert_count, words.alert)}</span>
-          {incident.has_postmortem && <span>Постмортем</span>}
+          {incident.has_postmortem && <span>{t('Постмортем')}</span>}
         </div>
         <h2 className="break-words text-[14px] font-medium tracking-[-.01em] group-hover:text-accent">
           <Highlight text={incident.title} query={query} />
@@ -75,6 +76,7 @@ function IncidentRow({ incident, query }: { incident: Incident; query: string })
 }
 
 export function IncidentList() {
+  const { t } = useLocale()
   const [params, setParams] = useSearchParams()
   const query = params.get('q') ?? ''
   const [search, setSearch] = useState(query)
@@ -151,12 +153,12 @@ export function IncidentList() {
     <div>
       <div className="mb-7 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="page-title">Инциденты</h1>
-          <p className="page-description hidden sm:block">Текущая работа и история разборов.</p>
+          <h1 className="page-title">{t('Инциденты')}</h1>
+          <p className="page-description hidden sm:block">{t('Текущая работа и история разборов.')}</p>
         </div>
         <Button variant="secondary" onClick={() => refetch()} disabled={isFetching}>
           <RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} />
-          Обновить
+          {t('Обновить')}
         </Button>
       </div>
       <div className="mb-5 border-b border-border-default pb-0">
@@ -171,14 +173,14 @@ export function IncidentList() {
               onKeyDown={(event) => {
                 if (event.key === 'Escape') setSearch('')
               }}
-              placeholder="Название или текст анализа…"
-              aria-label="Поиск по инцидентам"
+              placeholder={t('Название или текст анализа…')}
+              aria-label={t('Поиск по инцидентам')}
               className="h-11 w-full rounded-md border border-border-default bg-surface-secondary pr-10 pl-10 text-sm placeholder:text-text-muted focus:border-accent"
             />
             {search && (
               <button
                 onClick={() => setSearch('')}
-                aria-label="Очистить поиск"
+                aria-label={t('Очистить поиск')}
                 className="absolute top-0 right-0 grid size-11 place-items-center text-text-secondary"
               >
                 <X size={15} />
@@ -186,14 +188,14 @@ export function IncidentList() {
             )}
           </div>
           <label className="flex items-center gap-2 text-xs text-text-muted">
-            <span className="sr-only">Критичность</span>
+            <span className="sr-only">{t('Критичность')}</span>
             <select
-              aria-label="Критичность"
+              aria-label={t('Критичность')}
               value={severity}
               onChange={(event) => change('severity', event.target.value)}
               className="h-11 rounded-md border border-border-default bg-surface-secondary px-3 text-xs text-text-secondary"
             >
-              <option value="">Любая критичность</option>
+              <option value="">{t('Любая критичность')}</option>
               <option value="critical">critical</option>
               <option value="warning">warning</option>
               <option value="info">info</option>
@@ -204,7 +206,7 @@ export function IncidentList() {
         <div
           className="mt-4 flex items-center gap-3 overflow-x-auto"
           role="group"
-          aria-label="Статус инцидента"
+          aria-label={t('Статус инцидента')}
         >
           {statuses.map((item) => (
             <button
@@ -213,7 +215,7 @@ export function IncidentList() {
               aria-pressed={status === item.value}
               className={`min-h-11 shrink-0 whitespace-nowrap border-b-2 px-2 text-xs font-medium ${status === item.value ? 'border-text-primary text-text-primary' : 'border-transparent text-text-muted hover:text-text-primary'}`}
             >
-              {item.label}
+              {t(item.label)}
             </button>
           ))}
           {(query || status || severity) && (
@@ -221,17 +223,17 @@ export function IncidentList() {
               onClick={reset}
               className="ml-auto min-h-9 px-2 text-xs text-text-muted hover:text-accent"
             >
-              Сбросить фильтры
+              {t('Сбросить фильтры')}
             </button>
           )}
         </div>
       </div>
       <p className="mb-3 text-xs text-text-muted" role="status">
         {isLoading
-          ? 'Загружаем инциденты…'
+          ? t('Загружаем инциденты…')
           : isError
-            ? 'Список недоступен'
-            : `${total} по выбранным условиям · показано ${incidents.length ? offset + 1 : 0}–${offset + incidents.length}`}
+            ? t('Список недоступен')
+            : t('{0} по выбранным условиям · показано {1}–{2}', total, incidents.length ? offset + 1 : 0, offset + incidents.length)}
       </p>
       {isLoading ? (
         <div className="space-y-3">
@@ -245,28 +247,28 @@ export function IncidentList() {
           className="rounded-xl border border-severity-critical/30 bg-severity-critical/5 p-8 text-center"
         >
           <AlertCircle size={24} className="mx-auto mb-3 text-severity-critical" />
-          <p>Не удалось загрузить инциденты.</p>
+          <p>{t('Не удалось загрузить инциденты.')}</p>
           <p className="mt-2 text-sm text-text-secondary">
-            Проверьте подключение и доступ. Ошибка загрузки не означает, что инцидентов нет.
+            {t('Проверьте подключение и доступ. Ошибка загрузки не означает, что инцидентов нет.')}
           </p>
           <Button className="mt-4" variant="secondary" onClick={() => refetch()}>
-            Повторить
+            {t('Повторить')}
           </Button>
         </div>
       ) : incidents.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border-default bg-surface-secondary px-4">
           <EmptyState
-            title="Инцидентов не найдено"
+            title={t('Инцидентов не найдено')}
             description={
               query || status || severity
-                ? 'Измените условия поиска или сбросьте фильтры.'
-                : 'Новые группы алертов появятся здесь после получения данных.'
+                ? t('Измените условия поиска или сбросьте фильтры.')
+                : t('Новые группы алертов появятся здесь после получения данных.')
             }
           />
           {(query || status || severity || offset > 0) && (
             <div className="pb-6 text-center">
               <Button variant="secondary" onClick={reset}>
-                Показать все инциденты
+                {t('Показать все инциденты')}
               </Button>
             </div>
           )}
@@ -274,10 +276,10 @@ export function IncidentList() {
       ) : (
         <div className="overflow-hidden rounded-lg border border-border-default bg-surface-secondary">
           <div className="hidden grid-cols-[minmax(0,1fr)_110px_90px_100px] gap-5 border-b border-border-soft px-5 py-3 text-[11px] text-text-muted md:grid">
-            <span>Инцидент</span>
-            <span>Статус</span>
-            <span>Критичность</span>
-            <span>Поступил</span>
+            <span>{t('Инцидент')}</span>
+            <span>{t('Статус')}</span>
+            <span>{t('Критичность')}</span>
+            <span>{t('Поступил')}</span>
           </div>
           {incidents.map((incident) => (
             <IncidentRow key={incident.id} incident={incident} query={query} />
@@ -285,14 +287,14 @@ export function IncidentList() {
         </div>
       )}
       {!isError && total > PAGE_SIZE && (
-        <nav aria-label="Страницы инцидентов" className="mt-5 flex items-center justify-between gap-3">
+        <nav aria-label={t('Страницы инцидентов')} className="mt-5 flex items-center justify-between gap-3">
           <Button
             variant="secondary"
             disabled={offset === 0 || isFetching}
             onClick={() => change('offset', String(Math.max(0, offset - PAGE_SIZE)))}
           >
             <ChevronLeft size={15} />
-            Назад
+            {t('Назад')}
           </Button>
           <span className="tnum text-xs text-text-muted">
             {Math.floor(offset / PAGE_SIZE) + 1} / {Math.ceil(total / PAGE_SIZE)}
@@ -302,7 +304,7 @@ export function IncidentList() {
             disabled={offset + PAGE_SIZE >= total || isFetching}
             onClick={() => change('offset', String(offset + PAGE_SIZE))}
           >
-            Далее
+            {t('Далее')}
             <ChevronRight size={15} />
           </Button>
         </nav>

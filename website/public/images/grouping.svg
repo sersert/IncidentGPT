@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ig-group" width="960" height="310" viewBox="0 0 960 310" role="img" aria-labelledby="group-title group-desc">
+  <title id="group-title">Three alerts in one 40-second window</title>
+  <desc id="group-desc">The first alert in payments starts a timer. Alerts at 12 and 29 seconds join it. At 40 seconds the enricher sends all three together.</desc>
+  <style>
+    .ig-group {
+      --paper: #f2f6ff; --card: #fff; --line: #cbd9f2; --ink: #132e55;
+      --muted: #435f86; --blue: #305fdc; --wire: #a7bce2; --shade: #e2ebff;
+      font: 600 19px -apple-system, "Segoe UI", Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root.ig-group {
+        --paper: #152237; --card: #1d304c; --line: #395678; --ink: #edf3ff;
+        --muted: #c0cee7; --blue: #94b5ff; --wire: #6080ae; --shade: #263e69;
+      }
+    }
+    .ig-group .ig-compact, .ig-group .signal, .ig-group .focus { opacity: 0 }
+    .ig-group .code { font: 600 18px ui-monospace, Menlo, Consolas, monospace }
+    .ig-group .signal { stroke-dasharray: 12 120; stroke-width: 7 }
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes group-send {
+        0% { stroke-dashoffset: 13; opacity: 0 }
+        1%, 9% { opacity: 1 }
+        10%, 100% { stroke-dashoffset: -100; opacity: 0 }
+      }
+      @keyframes group-highlight {
+        0%, 19%, 100% { opacity: 0 }
+        3%, 11% { opacity: 1 }
+      }
+      @keyframes group-timer {
+        0% { stroke-dashoffset: 100 }
+        70%, 100% { stroke-dashoffset: 0 }
+        0%, 90% { opacity: 1 }
+        100% { opacity: 0 }
+      }
+      @keyframes group-result {
+        0%, 76%, 100% { transform: translateY(0) }
+        81%, 89% { transform: translateY(-5px) }
+      }
+      .ig-group .signal { animation: group-send 8s linear infinite }
+      .ig-group .focus { animation: group-highlight 8s ease infinite }
+      .ig-group .clock { animation: group-timer 8s linear infinite }
+      .ig-group .record { animation: group-result 8s ease-in-out infinite }
+    }
+  </style>
+  <defs>
+    <pattern id="group-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1" fill="var(--wire)" opacity=".52"/>
+    </pattern>
+    <rect id="group-row" width="391" height="64" x="94" y="-32" rx="13"/>
+    <path id="group-pod" pathLength="100" d="M485 66C526 66 514 135 556 135"/>
+    <path id="group-replicas" pathLength="100" d="M485 155H552"/>
+    <path id="group-errors" pathLength="100" d="M485 244C526 244 514 175 556 175"/>
+    <path id="group-send" pathLength="100" d="M656 155H708"/>
+  </defs>
+  <g class="ig-backdrop">
+    <rect width="960" height="310" rx="20" fill="var(--paper)"/>
+    <rect width="960" height="310" rx="20" fill="url(#group-grid)"/>
+  </g>
+  <g class="ig-wires" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linecap="round">
+    <use href="#group-pod"/><use href="#group-replicas"/><use href="#group-errors"/>
+    <use class="signal" href="#group-pod" stroke="#f37f42"/>
+    <use class="signal" href="#group-replicas" stroke="#4478f3" style="animation-delay:1.68s"/>
+    <use class="signal" href="#group-errors" stroke="#0aaa9a" style="animation-delay:4.06s"/>
+  </g>
+  <g fill="var(--ink)">
+    <g transform="translate(0 66)">
+      <text class="code" x="73" y="6" text-anchor="end" fill="var(--muted)">+0s</text>
+      <use href="#group-row" fill="var(--card)" stroke="var(--line)"/>
+      <use href="#group-row" class="focus" fill="none" stroke="#ee7733" stroke-width="3"/>
+      <circle cx="126" r="19" fill="#ffebdc"/>
+      <path d="M118-4A9 9 0 1 1 119 6M118-11V-4H125" stroke="#ca5515" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="156" y="7">KubePodCrashLooping</text>
+    </g>
+    <g transform="translate(0 155)">
+      <text class="code" x="73" y="6" text-anchor="end" fill="var(--muted)">+12s</text>
+      <use href="#group-row" fill="var(--card)" stroke="var(--line)"/>
+      <use href="#group-row" class="focus" fill="none" stroke="#4478f3" stroke-width="3" style="animation-delay:1.68s"/>
+      <circle cx="126" r="19" fill="#e3edff"/>
+      <path d="m126-10 10 5-10 5-10-5Zm-10 10 10 5 10-5m-20 5 10 5 10-5" fill="none" stroke="#305fdc" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="156" y="7" textLength="308" lengthAdjust="spacingAndGlyphs">KubeDeploymentReplicasMismatch</text>
+    </g>
+    <g transform="translate(0 244)">
+      <text class="code" x="73" y="6" text-anchor="end" fill="var(--muted)">+29s</text>
+      <use href="#group-row" fill="var(--card)" stroke="var(--line)"/>
+      <use href="#group-row" class="focus" fill="none" stroke="#0aaa9a" stroke-width="3" style="animation-delay:4.06s"/>
+      <circle cx="126" r="19" fill="#d6f7f3"/>
+      <path d="m116 6 7-8 5 4 8-10m-7 0h7v7" fill="none" stroke="#008476" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="156" y="7">HTTP5xxRateHigh</text>
+    </g>
+  </g>
+  <path class="ig-compact" d="M253 289V320M244 311L253 320 262 311" stroke="var(--blue)" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <g class="ig-output">
+    <g fill="none" stroke="var(--blue)" stroke-width="2.7" stroke-linecap="round">
+      <use href="#group-send" stroke="var(--wire)"/>
+      <use href="#group-send" class="signal" style="animation-delay:5.6s"/>
+      <path d="m700 148 8 7-8 7" stroke-linejoin="round"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="604" y="79" class="code" fill="var(--muted)">CORR_SETTLE</text>
+      <circle cx="604" cy="155" r="51" fill="var(--card)" stroke="var(--line)" stroke-width="7"/>
+      <circle class="clock" cx="604" cy="155" r="51" pathLength="100" transform="rotate(-90 604 155)" fill="none" stroke="var(--blue)" stroke-dasharray="100 100" stroke-linecap="round" stroke-width="7"/>
+      <text x="604" y="165" font-size="30" fill="var(--blue)">40s</text>
+      <text x="604" y="244" class="code" fill="var(--muted)">grp:payments</text>
+    </g>
+    <g class="record">
+      <rect x="736" y="79" width="182" height="180" rx="16" fill="var(--shade)" stroke="var(--line)"/>
+      <rect x="727" y="67" width="200" height="180" rx="16" fill="var(--shade)" stroke="var(--line)"/>
+      <rect x="718" y="55" width="218" height="180" rx="16" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
+      <rect x="718" y="55" width="218" height="180" rx="16" class="focus" style="animation-delay:6.2s" fill="none" stroke="var(--blue)" stroke-width="3"/>
+      <text class="code" x="740" y="90" fill="var(--blue)">INC-2026-0142</text>
+      <text x="740" y="120" font-size="23" fill="var(--ink)">payment-svc</text>
+      <path d="M740 138H914" stroke="var(--line)" stroke-width="1.5"/>
+      <circle cx="746" cy="161" r="5" fill="#f37f42"/>
+      <circle cx="746" cy="185" r="5" fill="#4478f3"/>
+      <circle cx="746" cy="209" r="5" fill="#0aaa9a"/>
+      <path d="M765 161H878M765 185H909M765 209H843" stroke="var(--wire)" stroke-width="7" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>
