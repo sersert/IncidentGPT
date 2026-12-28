@@ -4,7 +4,7 @@
 
 ## Перед установкой <!-- prerequisites -->
 
-Понадобятся Helm, kubectl, Docker Buildx, доступный из кластера реестр образов, Prometheus и StorageClass по умолчанию для тома Redis на 2 ГиБ. Проверьте, к какому кластеру подключён kubectl.
+Понадобятся Helm, kubectl 1.23+, OpenSSL, Prometheus и StorageClass по умолчанию для тома Redis на 2 ГиБ. Для сборки из исходников нужны Docker Buildx и доступный из кластера реестр. Проверьте, к какому кластеру подключён kubectl.
 
 ```bash
 git clone https://github.com/sersert/IncidentGPT.git
@@ -15,9 +15,11 @@ kubectl -n kube-system get service kube-dns
 
 Подготовьте [тестовый канал Telegram](../../../docs/telegram-setup.ru.md) и ключ OpenRouter. При проверке бот отправит сообщения в этот канал, а провайдер может списать деньги за запрос к модели.
 
-## Соберите образы <!-- images -->
+## Выберите образы <!-- images -->
 
-Укажите свой реестр и архитектуру узлов. Соберите пять образов из одного коммита. В образах `0.2.0` из настроек чарта ещё нет входа через браузерную сессию.
+**Готовый релиз.** [Генератор Helm](https://sersert.github.io/IncidentGPT/#/ru/configuration?s=generator) использует пять образов `ghcr.io/sersert/incidentgpt-*` с тегом `0.2.0` для Linux amd64. В этом релизе интерфейс использует Basic Auth и обращается к DNS по адресу `10.96.0.10`. Укажите домен, адрес Prometheus и ID чатов Telegram. Сохраните файл как `values-local.yaml`. Настройте TLS для ingress или отключите ingress для локальной проверки. Переходите к [созданию Secret](https://sersert.github.io/IncidentGPT/#/ru/installation?s=secrets), включая шаг с `htpasswd`.
+
+**Сборка из исходников.** Выберите этот вариант, если в кластере другой адрес DNS или нужен вход через форму. Укажите свой реестр и архитектуру узлов. Соберите все пять образов из одного коммита.
 
 ```bash
 export REGISTRY=registry.example.com/your-project
@@ -31,60 +33,66 @@ done
 
 ## Заполните настройки <!-- values -->
 
+Для сборки из исходников скопируйте [пример настроек](../../../docs/examples/values-preview.yaml) и узнайте адрес DNS в кластере.
+
 ```bash
-umask 077
 cp docs/examples/values-preview.yaml values-local.yaml
+kubectl -n kube-system get service kube-dns -o jsonpath='{.spec.clusterIP}{"\n"}'
 ```
 
-В [копии примера](../../../docs/examples/values-preview.yaml) укажите пути и теги пяти собранных образов. В `prometheusUrl` запишите адрес Prometheus внутри кластера, в `dnsResolver` укажите ClusterIP сервиса `kube-dns`. Для закрытого реестра настройте доступ к образам через Secret.
+Укажите пути и теги пяти образов. Скопируйте полученный ClusterIP в `incidentgpt-ui.dnsResolver`. Укажите адрес Prometheus в `incidentgpt-enricher.env.prometheusUrl`, а ID канала и группы в `ai-worker.env`. Для закрытого реестра настройте доступ к образам через Secret.
 
-Оставьте ingress выключенным. На стенде cookie передаётся по HTTP только для проверки через локальный порт. Перед открытием доступа извне верните `BROWSER_SESSION_SECURE: "true"` и настройте TLS.
+Для локальной проверки входа оставьте ingress выключенным. На стенде cookie передаётся по HTTP через локальный порт. Перед открытием доступа извне верните `BROWSER_SESSION_SECURE: "true"` и настройте TLS.
 
-## Создайте секреты <!-- secrets -->
+## Создайте Secret <!-- secrets -->
 
-В [руководстве по санитайзеру](sanitizer.md) описано, каким клиентам нужен общий ключ подписи и как проверить правила на тестовых данных.
+Чарт читает учётные данные через `existingSecret`. Создайте Secret в том же пространстве имён, что и релиз. Храните локальные файлы вне Git. Перед их созданием в новой тестовой копии репозитория выполните `umask 077`.
 
-Сохраните пример в `values-secret.yaml`. Дважды выполните `openssl rand -hex 32`. Подставьте первый ключ во все три поля `<shared-key>`, второй укажите в `hashKey`. Заполните токен бота, идентификаторы канала и группы, ключ провайдера.
+Запишите ключ тестового провайдера и токен бота в `.env.worker`.
 
-```yaml
-incidentgpt-enricher:
-  secretValues:
-    sanitizerAuthSharedSecret: "<shared-key>"
-ai-worker:
-  secretValues:
-    sanitizerAuthSharedSecret: "<shared-key>"
-    openrouterApiKey: "<provider-key>"
-    telegramBotToken: "<test-bot-token>"
-  env:
-    TELEGRAM_CHANNEL_ID: "<channel-id>"
-    TELEGRAM_THREAD_CHAT_ID: "<discussion-group-id>"
-incidentgpt-sanitizer:
-  secretValues:
-    authSharedSecret: "<shared-key>"
-    hashKey: "<separate-hash-key>"
+```text
+OPENROUTER_API_KEY=<provider-key>
+TELEGRAM_BOT_TOKEN=<test-bot-token>
 ```
 
-Запишите логин и новый пароль в `.env.reader`. По ним backend проверяет вход в интерфейс. Храните локальные файлы и содержимое Secret вне Git.
+Запишите данные для входа в `.env.reader`.
 
 ```text
 username=operator
 password=<unique-preview-password>
 ```
 
+Для нового стенда создайте два независимых ключа. Enricher, воркер и [санитайзер](sanitizer.md) используют один `auth-shared-secret`. Только санитайзер читает `hash-key` для псевдонимов ресурсов. При обновлении сохраните уже созданные ключи.
+
 ```bash
-chmod 600 .env.reader values-secret.yaml values-local.yaml
+umask 077
+chmod 600 .env.worker .env.reader
+openssl rand -hex 32 | sed 's/^/auth-shared-secret=/' > .env.shared
+openssl rand -hex 32 | sed 's/^/hash-key=/' > .env.hash
 kubectl create namespace incidentgpt
-kubectl -n incidentgpt create secret generic incidentgpt-preview-reader \
+kubectl -n incidentgpt create secret generic incidentgpt-sanitizer \
+  --from-env-file=.env.shared --from-env-file=.env.hash
+kubectl -n incidentgpt create secret generic incidentgpt-ai-worker \
+  --from-env-file=.env.worker --from-env-file=.env.shared
+kubectl -n incidentgpt create secret generic incidentgpt-reader \
   --from-env-file=.env.reader
+```
+
+**Только для Basic.** Для релиза `0.2.0` создайте ещё один Secret с помощью `htpasswd`. Когда утилита запросит пароль, введите пароль из `.env.reader`. Для входа через форму пропустите этот шаг.
+
+```bash
+htpasswd -cB .env.htpasswd operator
+kubectl -n incidentgpt create secret generic incidentgpt-ui-auth \
+  --from-file=htpasswd=.env.htpasswd
 ```
 
 ## Установите чарт <!-- helm -->
 
 ```bash
 helm dependency build --skip-refresh deploy/incidentgpt
-helm lint deploy/incidentgpt -f values-local.yaml -f values-secret.yaml
+helm lint deploy/incidentgpt -f values-local.yaml
 helm upgrade --install incidentgpt deploy/incidentgpt \
-  -n incidentgpt -f values-local.yaml -f values-secret.yaml \
+  -n incidentgpt -f values-local.yaml \
   --wait --timeout 5m
 kubectl -n incidentgpt get pods,pvc,svc
 ```

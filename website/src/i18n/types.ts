@@ -184,6 +184,8 @@ export type Translation = {
   generator: {
     title: string;
     secretKeys: string;
+    createSecrets: string;
+    authMode: string;
     routing: string;
     description: string;
     umbrella: string;

@@ -16,11 +16,18 @@ describe("configuration generator", () => {
     expect(yaml).toContain(
       "readerAuth:\n    existingSecret: incidentgpt-reader",
     );
-    expect(yaml).not.toContain("incidentgpt-ui-auth");
-    expect(yaml).toContain("authMode: session");
-    expect(yaml).toContain("browserSessions:\n    enabled: true");
+    expect(yaml).not.toContain("secretValues:");
+    expect(yaml).toContain("auth:\n    existingSecret: incidentgpt-ui-auth");
+    expect(yaml).toContain("authMode: basic");
+    expect(yaml).toContain("browserSessions:\n    enabled: false");
     expect(yaml).toContain("sanitizerAuthSharedSecretKey: auth-shared-secret");
-    expect(yaml).not.toContain('tag: "0.2.0"');
+  });
+
+  it("uses all five published GHCR images without edits", () => {
+    const yaml = generateUmbrellaValues(defaultGeneratorValues);
+    for (const component of ["enricher", "ai-worker", "sanitizer", "backend", "ui"]) {
+      expect(yaml).toContain(`repository: ghcr.io/sersert/incidentgpt-${component}\n    tag: "0.2.0"`);
+    }
   });
 
   it("wires the group path and the analysis callback through backend", () => {
@@ -37,7 +44,10 @@ describe("configuration generator", () => {
       ...defaultGeneratorValues,
       registry: "registry.example.com/team",
       imageVersion: "build-123",
-    });
+    }, "session");
+    expect(yaml).toContain("authMode: session");
+    expect(yaml).toContain("browserSessions:\n    enabled: true");
+    expect(yaml).not.toContain("incidentgpt-ui-auth");
     const components = ["enricher", "ai-worker", "sanitizer", "backend", "ui"];
     for (const component of components) {
       expect(yaml).toContain(

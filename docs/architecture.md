@@ -139,7 +139,7 @@ current. Leased collectors append fresh evidence once; cancellation fences publi
 Legacy callbacks by group are rejected when durable mode is active. Telegram remains
 best effort/at least once, not exactly once. Basic visibility does not require an LLM.
 
-Contracts and APIs are detailed in [the investigation guides](../README.md#reference).
+See [evidence contracts and delivery retries](roadmap/evidence-and-delivery.md) and [guided diagnostics](roadmap/guided-diagnostics.md) for the API details.
 Key families include `igpt:change:*`, indexed change windows; `igpt:corr:*`, pending
 and delivery batches; `igpt:job:*`, due/ownership state; `igpt:evidence:*` and immutable
 analysis histories; `igpt:resolution:*`, authoritative confirmed-memory indices;

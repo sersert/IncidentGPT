@@ -47,7 +47,7 @@ incidentgpt-backend:
     existingSecret: incidentgpt-reader
 ```
 
-The [test install](installation.md) uses `incidentgpt-preview-reader`. A separate `viewerAuth.existingSecret` gives a second account read-only access to the same incidents. For Basic authentication, also add the viewer to the nginx password file with matching credentials.
+The [test install](installation.md) uses this Secret. A separate `viewerAuth.existingSecret` gives a second account read-only access to the same incidents. For Basic authentication, also add the viewer to the nginx password file with matching credentials.
 
 ## Trace a missing analysis <!-- wiring -->
 

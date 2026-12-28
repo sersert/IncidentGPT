@@ -8,7 +8,9 @@ The enricher, AI worker, backend and knowledge service send signed JSON or text 
 
 ## Run a local check
 
-Start in the repository root with Go 1.24 or later. Use this public test key only on the loopback interface.
+The standalone service requires Go 1.24 or later, as specified in [go.mod](go.mod). To build the browser preview too, use the [Pages toolchain](../website/preview/go.mod). The preview also imports the AI worker.
+
+Start in the repository root. Use this public test key only on the loopback interface.
 
 ```bash
 cd sanitizer

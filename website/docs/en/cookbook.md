@@ -4,15 +4,15 @@ Try one change at a time on the test release. Each recipe uses a small override 
 
 ## How to apply a recipe <!-- apply -->
 
-Start with the [Helm test installation](installation.md) and its original `values-local.yaml` and `values-secret.yaml`. Save **one** YAML example below as `recipe.yaml` and complete its prerequisites. Run these commands from the repository root. Check the context before the upgrade.
+Start with the [Helm test installation](installation.md) and the original `values-local.yaml` for the session preview. Save **one** YAML example below as `recipe.yaml` and complete its prerequisites. Run these commands from the repository root. Check the context before the upgrade.
 
 ```bash
 kubectl config current-context
 helm -n incidentgpt history incidentgpt
 helm lint deploy/incidentgpt \
-  -f values-local.yaml -f values-secret.yaml -f recipe.yaml
+  -f values-local.yaml -f recipe.yaml
 helm upgrade incidentgpt deploy/incidentgpt -n incidentgpt \
-  -f values-local.yaml -f values-secret.yaml -f recipe.yaml \
+  -f values-local.yaml -f recipe.yaml \
   --wait --timeout 5m
 ```
 

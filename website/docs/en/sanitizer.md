@@ -53,7 +53,7 @@ Key matching uses substrings. A harmless field like `author` matches `auth`. Pla
 
 ## Try it locally <!-- local -->
 
-From the repository root, start a separate instance with Go 1.24 or newer. The example key is public and only for this loopback test. No cluster, provider account or Telegram bot is required.
+The standalone sanitizer requires Go 1.24 or later. Start it from the repository root. The example key is public and only for this loopback test. No cluster, provider account or Telegram bot is required.
 
 ```bash
 cd sanitizer
@@ -111,9 +111,9 @@ incidentgpt-sanitizer:
 Validate the chart before applying it in the isolated test namespace. The second command updates the test release.
 
 ```bash
-helm lint deploy/incidentgpt -f values-local.yaml -f values-secret.yaml -f sanitizer-preview.yaml
+helm lint deploy/incidentgpt -f values-local.yaml -f sanitizer-preview.yaml
 helm upgrade incidentgpt deploy/incidentgpt -n incidentgpt \
-  -f values-local.yaml -f values-secret.yaml -f sanitizer-preview.yaml \
+  -f values-local.yaml -f sanitizer-preview.yaml \
   --wait --timeout 5m
 kubectl -n incidentgpt rollout status deployment/incidentgpt-sanitizer
 ```
@@ -134,7 +134,7 @@ The last line should read `text [CUSTOMER] o*****@example.org`. The audit rule i
 
 ## Resource aliases <!-- aliases -->
 
-Set `SANITIZER_REDACT_RESOURCE_NAMES: "true"` only after supplying `hashKey`. A field like `pod: payment-svc-7f8b9c` becomes `pod-` followed by six hexadecimal characters. Identical inputs of the same type produce the same alias with the same key. A key rotation changes the mapping.
+Set `SANITIZER_REDACT_RESOURCE_NAMES: "true"` only after supplying `hash-key`. A field like `pod: payment-svc-7f8b9c` becomes `pod-` followed by six hexadecimal characters. Identical inputs of the same type produce the same alias with the same key. A key rotation changes the mapping.
 
 The service only recognizes specific field names. A pod name in a log line may still be present. Passing an alias through the rule again can change it. Verify grouping and dashboard links across the entire path. Keep the real resource ID for joins inside your trusted system.
 

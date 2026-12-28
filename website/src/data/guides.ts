@@ -45,6 +45,9 @@ export function getGuide(language: Language, page: PageId) {
 }
 
 export function guideLink(href: string, language: Language) {
+  // Keep links to interactive Pages tools on this build, including fork previews.
+  const site = "https://sersert.github.io/IncidentGPT/";
+  if (href.startsWith(site + "#/")) return href.slice(site.length);
   const [file, section] = href.split("#", 2);
   const page = routes.find((item) => file === `${item.path}.md`);
   if (page) return buildRoute(language, page.path, section);

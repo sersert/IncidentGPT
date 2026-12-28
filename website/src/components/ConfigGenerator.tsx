@@ -1,7 +1,9 @@
 import { Download, RotateCcw } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { Translation } from "../i18n/types";
+import { buildRoute } from "../data/navigation";
 import {
+  basicAuthRelease,
   defaultGeneratorValues,
   generateAlertmanagerSnippet,
   generateUmbrellaValues,
@@ -11,19 +13,23 @@ import { CodeBlock } from "./CodeBlock";
 
 type ConfigGeneratorProps = {
   t: Translation;
+  language: "en" | "ru";
 };
 
 type OutputKind = "umbrella" | "alertmanager";
 
-export function ConfigGenerator({ t }: ConfigGeneratorProps) {
+export function ConfigGenerator({ t, language }: ConfigGeneratorProps) {
   const [values, setValues] = useState<GeneratorValues>(defaultGeneratorValues);
   const [kind, setKind] = useState<OutputKind>("umbrella");
+  const [sessions, setSessions] = useState(false);
+  const release = values.imageVersion === basicAuthRelease;
+  const authMode = !release && sessions ? "session" : "basic";
   const output = useMemo(() => {
     if (kind === "umbrella") {
-      return generateUmbrellaValues(values);
+      return generateUmbrellaValues(values, authMode);
     }
     return generateAlertmanagerSnippet();
-  }, [kind, values]);
+  }, [kind, values, authMode]);
 
   function updateField(key: keyof GeneratorValues, value: string) {
     setValues((current) => ({ ...current, [key]: value }));
@@ -56,6 +62,9 @@ export function ConfigGenerator({ t }: ConfigGeneratorProps) {
             <li>
               <code>incidentgpt-reader</code> · username, password
             </li>
+            {authMode === "basic" && (
+              <li><code>incidentgpt-ui-auth</code> · htpasswd</li>
+            )}
             <li>
               <code>incidentgpt-sanitizer</code> · auth-shared-secret, hash-key
             </li>
@@ -64,6 +73,7 @@ export function ConfigGenerator({ t }: ConfigGeneratorProps) {
               TELEGRAM_BOT_TOKEN, auth-shared-secret
             </li>
           </ul>
+          <a href={buildRoute(language, "installation", "secrets")}>{t.generator.createSecrets}</a>
         </details>
       </div>
       <div className="generator-grid">
@@ -79,6 +89,17 @@ export function ConfigGenerator({ t }: ConfigGeneratorProps) {
               />
             </label>
           ))}
+          <label>
+            <span>{t.generator.authMode}</span>
+            <select
+              value={authMode}
+              disabled={release}
+              onChange={(event) => setSessions(event.target.value === "session")}
+            >
+              <option value="basic">Basic (htpasswd)</option>
+              <option value="session">Session</option>
+            </select>
+          </label>
         </form>
         <div>
           <div className="tabs">
@@ -106,7 +127,10 @@ export function ConfigGenerator({ t }: ConfigGeneratorProps) {
             <button
               className="icon-text"
               type="button"
-              onClick={() => setValues(defaultGeneratorValues)}
+              onClick={() => {
+                setValues(defaultGeneratorValues);
+                setSessions(false);
+              }}
             >
               <RotateCcw size={16} />
               {t.common.reset}

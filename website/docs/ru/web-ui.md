@@ -47,7 +47,7 @@ incidentgpt-backend:
     existingSecret: incidentgpt-reader
 ```
 
-В [тестовой установке](installation.md) Secret называется `incidentgpt-preview-reader`. Отдельный `viewerAuth.existingSecret` даёт второй учётной записи доступ к тем же данным только для чтения. Для Basic добавьте пользователя с тем же паролем и в файл паролей nginx.
+В [тестовой установке](installation.md) используется этот Secret. Отдельный `viewerAuth.existingSecret` даёт второй учётной записи доступ к тем же данным только для чтения. Для Basic добавьте пользователя с тем же паролем и в файл паролей nginx.
 
 ## Найдите пропавший разбор <!-- wiring -->
 

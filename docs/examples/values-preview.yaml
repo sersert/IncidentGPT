@@ -1,6 +1,9 @@
-# Отдельный namespace: incidentgpt. Сначала соберите образы кандидата.
-# Замените registry/tag и credentials; не используйте production Redis.
+# Для сборки из исходников с браузерными сессиями в namespace incidentgpt.
+# Укажите образы, адреса и Telegram ID. Создайте Secret по инструкции установки.
 incidentgpt-enricher:
+  secrets:
+    existingSecret: incidentgpt-sanitizer
+    sanitizerAuthSharedSecretKey: auth-shared-secret
   image:
     repository: registry.example.com/incidentgpt-enricher
     tag: REPLACE_WITH_CANDIDATE_TAG
@@ -11,10 +14,22 @@ incidentgpt-enricher:
   changes:
     clusterId: incidentgpt-preview
 ai-worker:
+  secrets:
+    existingSecret: incidentgpt-ai-worker
+    openRouterApiKeyKey: OPENROUTER_API_KEY
+    telegramBotTokenKey: TELEGRAM_BOT_TOKEN
+    sanitizerAuthSharedSecretKey: auth-shared-secret
+  env:
+    TELEGRAM_CHANNEL_ID: ""
+    TELEGRAM_THREAD_CHAT_ID: ""
   image:
     repository: registry.example.com/incidentgpt-ai-worker
     tag: REPLACE_WITH_CANDIDATE_TAG
 incidentgpt-sanitizer:
+  secrets:
+    existingSecret: incidentgpt-sanitizer
+    authSharedSecretKey: auth-shared-secret
+    hashKeySecretKey: hash-key
   image:
     repository: registry.example.com/incidentgpt-sanitizer
     tag: REPLACE_WITH_CANDIDATE_TAG
@@ -22,7 +37,7 @@ incidentgpt-backend:
   browserSessions:
     enabled: true
   readerAuth:
-    existingSecret: incidentgpt-preview-reader
+    existingSecret: incidentgpt-reader
   env:
     LEGACY_API_AUTH_REQUIRED: "true"
     # Loopback HTTP preview only. Keep the Secure cookie for HTTPS.
@@ -35,6 +50,7 @@ incidentgpt-ui:
     repository: registry.example.com/incidentgpt-ui
     tag: REPLACE_WITH_CANDIDATE_TAG
   authMode: session
-  dnsResolver: "10.96.0.10"
+  # Укажите ClusterIP из kubectl -n kube-system get service kube-dns
+  dnsResolver: ""
   ingress:
     enabled: false

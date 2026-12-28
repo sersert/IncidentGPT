@@ -48,6 +48,10 @@ const test = base.extend<{ apiFixture: Fixture }>({
       else if (path === '/operations/ai-control') json = { enabled: true, revision: 1 }
       else if (path === '/dashboard/stats') json = mockDashboardStats
       else if (path === '/dashboard/active') json = [incident]
+      else if (path === '/analytics/summary') json = { noise_after: 1 }
+      else if (path === '/analytics/quality') json = { feedback_samples: 0 }
+      else if (path === '/analytics/top-sources') json = []
+      else if (path === '/analytics/mttr') json = { data: [{ date: '2026-01-01', analysis_sec: 20, close_min: 5 }] }
       else if (path === '/predictions') json = []
       else if (path === '/incidents') {
         const data = [incident, acknowledged].filter(item => !url.searchParams.get('status') || item.status === url.searchParams.get('status'))
@@ -82,6 +86,16 @@ const test = base.extend<{ apiFixture: Fixture }>({
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   }, { auto: true }],
+})
+
+test('analytics separates chart values from their localized units', async ({ page }) => {
+  await page.goto('/analytics')
+  const ticks = page.locator('.recharts-yAxis .recharts-cartesian-axis-tick-value')
+  await expect(ticks.filter({ hasText: /^\d+ с$/ }).first()).toBeVisible()
+  await expect(ticks.filter({ hasText: /^\d+ мин$/ }).first()).toBeVisible()
+  await page.getByRole('button', { name: 'EN', exact: true }).click()
+  await expect(ticks.filter({ hasText: /^\d+ s$/ }).first()).toBeVisible()
+  await expect(ticks.filter({ hasText: /^\d+ min$/ }).first()).toBeVisible()
 })
 
 test('assignment starts clean after a failed status change and preserves input on failure', async ({ page, apiFixture }) => {

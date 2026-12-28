@@ -1036,6 +1036,7 @@ td code {
   color: var(--muted);
 }
 .generator-form input,
+.generator-form select,
 .mobile-controls select {
   width: 100%;
   height: 38px;

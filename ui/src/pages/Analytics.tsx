@@ -62,9 +62,9 @@ function TrendChart({
             axisLine={false}
             width={52}
             allowDecimals={false}
-            tickFormatter={(v: number) => `${Math.round(v)}${unit}`}
+            tickFormatter={(v: number) => `${Math.round(v)} ${unit}`}
           />
-          <ReTooltip contentStyle={tooltipStyle} formatter={(v: number) => [`${v}${unit}`, title]} />
+          <ReTooltip contentStyle={tooltipStyle} formatter={(v: number) => [`${v} ${unit}`, title]} />
           {/* Одна точка линией не нарисуется — показываем её маркером. */}
           <Line
             type="monotone"
@@ -150,7 +150,7 @@ export function Analytics() {
             hint={t('от начала до завершения обработки AI')}
             data={mttr.data}
             dataKey="analysis_sec"
-            unit= {t('с')}
+            unit={t('с')}
             color={chartColors.accent}
           />
           <TrendChart
@@ -158,7 +158,7 @@ export function Analytics() {
             hint={t('от получения алерта до административного закрытия')}
             data={mttr.data}
             dataKey="close_min"
-            unit= {t('мин')}
+            unit={t('мин')}
             color={chartColors.info}
           />
         </div>

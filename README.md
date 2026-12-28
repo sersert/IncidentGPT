@@ -1,8 +1,10 @@
 # IncidentGPT
 
+[Читать на русском](README.ru.md) · [Русская документация](https://sersert.github.io/IncidentGPT/#/ru)
+
 IncidentGPT adds Prometheus metrics and Kubernetes events to alerts from Alertmanager. It groups alerts into incidents and asks a model to suggest a cause and checks to run. Review the draft in the web UI or follow the incident in Telegram.
 
-[English Docs](https://sersert.github.io/IncidentGPT/#/en) · [Russian Docs](https://sersert.github.io/IncidentGPT/#/ru) · [Helm cookbook](website/docs/en/cookbook.md) · [Alert runbooks](website/docs/en/runbooks.md)
+[English Docs](https://sersert.github.io/IncidentGPT/#/en) · [Helm cookbook](website/docs/en/cookbook.md) · [Alert runbooks](website/docs/en/runbooks.md)
 
 ![The enricher sends individual alerts to the worker for Telegram. The backend stores each group and receives the worker’s draft analysis.](website/public/images/flow.svg)
 

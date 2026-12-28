@@ -327,7 +327,7 @@ export const en = {
     },
     tableHeaders: {
       variable: "Variable",
-      default: "Default",
+      default: "Helm chart default",
       example: "Example",
       purpose: "Purpose",
     },
@@ -482,7 +482,7 @@ export const en = {
         },
         TELEGRAM_THREAD_CHAT_ID: {
           description:
-            "Discussion group ID stored in config. Replies are sent to the channel post and appear in the linked discussion group when Telegram is configured that way.",
+            "The chart leaves this empty. The worker falls back to TELEGRAM_CHANNEL_ID. Replies to the channel post appear in the linked discussion group.",
         },
         TELEGRAM_PARSE_MODE: {
           description: "Telegram parse mode used for sendMessage.",
@@ -523,7 +523,7 @@ export const en = {
         },
         PROMETHEUS_URL: {
           description:
-            "Metrics source for the dashboard and per-node forecasts.",
+            "Metrics source for the dashboard and per-node forecasts. Without an override, the backend uses http://kps-kube-prometheus-stack-prometheus.monitoring:9090.",
         },
         LOGS_STORE_URL: {
           description:
@@ -564,8 +564,10 @@ export const en = {
   generator: {
     title: "Helm values generator",
     description:
-      "Use images from the same commit. This template enables session sign-in over HTTPS. Create the Secrets separately and use the same shared key for both services.",
+      "The five 0.2.0 images use Basic authentication. The UI expects cluster DNS at 10.96.0.10. For another DNS address or session sign-in, build from source. Set your own host, Prometheus URL and Telegram IDs.",
     secretKeys: "Required Secret keys",
+    createSecrets: "Create the Secrets",
+    authMode: "Web sign-in",
     routing:
       "Merge the test route into your existing lists. Keep the root receiver and other routes.",
     umbrella: "values-incidentgpt.yaml",

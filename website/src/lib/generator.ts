@@ -13,6 +13,9 @@ export type GeneratorValues = {
   imageVersion: string;
 };
 
+// This release ships an nginx config with htpasswd authentication only.
+export const basicAuthRelease = "0.2.0";
+
 export const defaultGeneratorValues: GeneratorValues = {
   clusterName: "demo-cluster",
   prometheusUrl: "http://kube-prometheus-stack-prometheus.monitoring:9090",
@@ -24,11 +27,14 @@ export const defaultGeneratorValues: GeneratorValues = {
   telegramThreadChatId: "-1009876543210",
   logsStoreUrl: "",
   uiHost: "incidentgpt.example.com",
-  registry: "registry.example.com/your-project",
-  imageVersion: "REPLACE_WITH_CANDIDATE_TAG",
+  registry: "ghcr.io/sersert",
+  imageVersion: basicAuthRelease,
 };
 
-export function generateUmbrellaValues(values: GeneratorValues): string {
+export function generateUmbrellaValues(
+  values: GeneratorValues,
+  authMode: "basic" | "session" = "basic",
+): string {
   return `incidentgpt-enricher:
   image:
     repository: ${values.registry}/incidentgpt-enricher
@@ -74,7 +80,7 @@ incidentgpt-sanitizer:
 incidentgpt-backend:
   enabled: true
   browserSessions:
-    enabled: true
+    enabled: ${authMode === "session"}
   readerAuth:
     existingSecret: incidentgpt-reader
   image:
@@ -90,7 +96,9 @@ incidentgpt-backend:
 
 incidentgpt-ui:
   enabled: true
-  authMode: session
+  authMode: ${authMode}${authMode === "basic" ? `
+  auth:
+    existingSecret: incidentgpt-ui-auth` : ""}
   image:
     repository: ${values.registry}/incidentgpt-ui
     tag: "${values.imageVersion}"

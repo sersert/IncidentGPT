@@ -17,11 +17,13 @@
   "dependencies": {
     "@vitejs/plugin-react": "^5.0.0",
     "lucide-react": "^0.468.0",
+    "mdast-util-gfm-table": "^2.0.1",
     "mermaid": "^11.4.1",
+    "micromark-extension-gfm-table": "^2.1.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.1",
+    "unified": "^11.0.5",
     "vite": "^6.0.0"
   },
   "devDependencies": {
@@ -34,6 +36,7 @@
     "eslint-plugin-react-hooks": "^5.1.0",
     "eslint-plugin-react-refresh": "^0.4.16",
     "globals": "^15.14.0",
+    "remark-parse": "^11.0.0",
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.18.0",
     "vitest": "^4.1.10"

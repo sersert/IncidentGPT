@@ -73,7 +73,7 @@ export function ConfigurationPage({ t, language }: PageProps) {
   const page = t.configuration;
   return (
     <article className="doc-page">
-      <ConfigGenerator t={t} />
+      <ConfigGenerator t={t} language={language} />
       <section id="enricher-env">
         <h2>{page.headings.enricherEnv}</h2>
         <EnvTable t={t} rows={enricherEnv} text={page.env.enricher} />

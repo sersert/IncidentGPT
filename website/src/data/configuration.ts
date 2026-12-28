@@ -41,7 +41,7 @@ export const aiWorkerEnv = [
   { name: "OPENROUTER_MAX_TOKENS", defaultValue: "2000", example: "2000" },
   { name: "TELEGRAM_BOT_TOKEN", defaultValue: "—", example: "Kubernetes Secret" },
   { name: "TELEGRAM_CHANNEL_ID", defaultValue: "—", example: "-1001234567890" },
-  { name: "TELEGRAM_THREAD_CHAT_ID", defaultValue: "TELEGRAM_CHANNEL_ID", example: "-1009876543210" },
+  { name: "TELEGRAM_THREAD_CHAT_ID", defaultValue: "—", example: "-1009876543210" },
   { name: "TELEGRAM_PARSE_MODE", defaultValue: "Markdown", example: "Markdown" },
   { name: "ANALYSIS_CALLBACK_URL", defaultValue: "http://incidentgpt-backend:8080/api/v1/incidents/by-group/analysis", example: "http://incidentgpt-backend:8080/api/v1/incidents/by-group/analysis" },
   { name: "SANITIZER_URL", defaultValue: "http://incidentgpt-sanitizer.incidentgpt.svc:8080", example: "http://incidentgpt-sanitizer.incidentgpt.svc:8080" },
@@ -53,7 +53,7 @@ export const backendEnv = [
   { name: "AI_WORKER_URL", defaultValue: "http://ai-worker.incidentgpt.svc:8080/incident-group", example: "http://ai-worker.incidentgpt.svc:8080/incident-group" },
   { name: "FORWARD_TO_AI_WORKER", defaultValue: "true", example: "true" },
   { name: "REDIS_ADDR", defaultValue: "incidentgpt-redis:6379", example: "incidentgpt-redis:6379" },
-  { name: "PROMETHEUS_URL", defaultValue: "http://kps-kube-prometheus-stack-prometheus.monitoring:9090", example: "http://kube-prometheus-stack-prometheus.monitoring:9090" },
+  { name: "PROMETHEUS_URL", defaultValue: "—", example: "http://kube-prometheus-stack-prometheus.monitoring:9090" },
   { name: "LOGS_STORE_URL", defaultValue: "—", example: "http://opensearch.logging.svc:9200" },
   { name: "LOGS_STORE_INDEX", defaultValue: "logs-*", example: "logs-myapp-*" },
 ] as const;

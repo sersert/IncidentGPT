@@ -25,7 +25,9 @@ Navigation is in `src/data/navigation.ts`. The interactive architecture and conf
 
 ## Preview locally
 
-From `website/`, run the following commands with Node.js 22, Go 1.25 or later and a POSIX shell.
+Use Node.js 22 and a POSIX shell. For Go, install the toolchain pinned in [preview/go.mod](preview/go.mod). Both CI and Pages read this file. The preview module requires Go 1.25 or later because it imports the AI worker. The [standalone sanitizer](../sanitizer/go.mod) has a lower minimum.
+
+Run these commands from `website/`.
 
 ```bash
 npm ci

@@ -4,7 +4,7 @@ Deploy to an isolated Kubernetes cluster. This guide uses the release name and n
 
 ## Before you start <!-- prerequisites -->
 
-You need Helm, kubectl, Docker Buildx, a registry your cluster can pull from, Prometheus and a default StorageClass for the 2 GiB Redis volume. Check the context before creating resources.
+You need Helm, kubectl 1.23+, OpenSSL, Prometheus and a default StorageClass for the 2 GiB Redis volume. Source builds also need Docker Buildx and a registry your cluster can pull from. Check the context before creating resources.
 
 ```bash
 git clone https://github.com/sersert/IncidentGPT.git
@@ -15,9 +15,11 @@ kubectl -n kube-system get service kube-dns
 
 Set up a [test Telegram channel](../../../docs/telegram-setup.en.md) and a provider key for OpenRouter. The first alert can send messages to that channel and incur model charges.
 
-## Build the images <!-- images -->
+## Choose your images <!-- images -->
 
-Replace the registry path and pick the platform of your nodes. Build all five images from the same commit. The chart’s `0.2.0` images predate browser sessions.
+**Published release.** The [Helm generator](https://sersert.github.io/IncidentGPT/#/en/configuration?s=generator) uses the five `ghcr.io/sersert/incidentgpt-*` images tagged `0.2.0` for Linux amd64. This UI uses Basic authentication and expects cluster DNS at `10.96.0.10`. Set the host, Prometheus URL and Telegram IDs. Save the download as `values-local.yaml`. Configure TLS for ingress or turn ingress off for local testing. Skip ahead to [creating Secrets](https://sersert.github.io/IncidentGPT/#/en/installation?s=secrets), including the `htpasswd` step.
+
+**Source build.** Choose this option for a different DNS address or session sign-in. Set your registry and node architecture. Build all five images from the same commit.
 
 ```bash
 export REGISTRY=registry.example.com/your-project
@@ -31,60 +33,66 @@ done
 
 ## Set the chart values <!-- values -->
 
+For a source build, copy the [preview values](../../../docs/examples/values-preview.yaml) and look up your cluster DNS address.
+
 ```bash
-umask 077
 cp docs/examples/values-preview.yaml values-local.yaml
+kubectl -n kube-system get service kube-dns -o jsonpath='{.spec.clusterIP}{"\n"}'
 ```
 
-In [the copied file](../../../docs/examples/values-preview.yaml), replace all five repository paths and tags with the images you just pushed. Set `prometheusUrl` to the in-cluster URL and `dnsResolver` to the ClusterIP of `kube-dns`. Configure pull secrets for private images.
+Set the five repositories and tags to your images. Paste the printed ClusterIP into `incidentgpt-ui.dnsResolver`. Set `incidentgpt-enricher.env.prometheusUrl` and the Telegram IDs under `ai-worker.env`. Configure pull secrets for private images.
 
-Keep ingress disabled. This example allows the session cookie over HTTP for loopback testing only. Restore `BROWSER_SESSION_SECURE: "true"` and configure TLS before exposing the UI.
+Keep ingress disabled for the local session test. This example allows HTTP cookies over loopback. Restore `BROWSER_SESSION_SECURE: "true"` and configure TLS before exposing the UI.
 
-## Create the credentials <!-- secrets -->
+## Create the Secrets <!-- secrets -->
 
-The [sanitizer guide](sanitizer.md) explains which clients share the signing key and how to check the rules with synthetic data.
+The chart reads credentials through `existingSecret`. Create the Secrets in the same namespace as the release. Use private files outside version control. In a new test checkout, run `umask 077` before creating them.
 
-Save the following in `values-secret.yaml`. Generate two values with `openssl rand -hex 32`. Put the first in all three `<shared-key>` fields and the second in `hashKey`. Fill in the bot token, chat IDs and provider key.
+Save the test provider and bot credentials in `.env.worker`.
 
-```yaml
-incidentgpt-enricher:
-  secretValues:
-    sanitizerAuthSharedSecret: "<shared-key>"
-ai-worker:
-  secretValues:
-    sanitizerAuthSharedSecret: "<shared-key>"
-    openrouterApiKey: "<provider-key>"
-    telegramBotToken: "<test-bot-token>"
-  env:
-    TELEGRAM_CHANNEL_ID: "<channel-id>"
-    TELEGRAM_THREAD_CHAT_ID: "<discussion-group-id>"
-incidentgpt-sanitizer:
-  secretValues:
-    authSharedSecret: "<shared-key>"
-    hashKey: "<separate-hash-key>"
+```text
+OPENROUTER_API_KEY=<provider-key>
+TELEGRAM_BOT_TOKEN=<test-bot-token>
 ```
 
-Save a username and a new password in `.env.reader`. The backend uses these credentials for browser sign-in. Keep the local files and rendered Secrets private.
+Save the operator credentials in `.env.reader`.
 
 ```text
 username=operator
 password=<unique-preview-password>
 ```
 
+For a fresh namespace, generate two independent keys. The enricher and worker use the same `auth-shared-secret` as the [sanitizer](sanitizer.md). Only the sanitizer reads `hash-key` for resource aliases. Reuse the existing keys on upgrades.
+
 ```bash
-chmod 600 .env.reader values-secret.yaml values-local.yaml
+umask 077
+chmod 600 .env.worker .env.reader
+openssl rand -hex 32 | sed 's/^/auth-shared-secret=/' > .env.shared
+openssl rand -hex 32 | sed 's/^/hash-key=/' > .env.hash
 kubectl create namespace incidentgpt
-kubectl -n incidentgpt create secret generic incidentgpt-preview-reader \
+kubectl -n incidentgpt create secret generic incidentgpt-sanitizer \
+  --from-env-file=.env.shared --from-env-file=.env.hash
+kubectl -n incidentgpt create secret generic incidentgpt-ai-worker \
+  --from-env-file=.env.worker --from-env-file=.env.shared
+kubectl -n incidentgpt create secret generic incidentgpt-reader \
   --from-env-file=.env.reader
+```
+
+**Basic authentication only.** For `0.2.0`, use `htpasswd` to create one more Secret. Enter the password from `.env.reader` at the prompt. Skip this step for session sign-in.
+
+```bash
+htpasswd -cB .env.htpasswd operator
+kubectl -n incidentgpt create secret generic incidentgpt-ui-auth \
+  --from-file=htpasswd=.env.htpasswd
 ```
 
 ## Deploy the chart <!-- helm -->
 
 ```bash
 helm dependency build --skip-refresh deploy/incidentgpt
-helm lint deploy/incidentgpt -f values-local.yaml -f values-secret.yaml
+helm lint deploy/incidentgpt -f values-local.yaml
 helm upgrade --install incidentgpt deploy/incidentgpt \
-  -n incidentgpt -f values-local.yaml -f values-secret.yaml \
+  -n incidentgpt -f values-local.yaml \
   --wait --timeout 5m
 kubectl -n incidentgpt get pods,pvc,svc
 ```

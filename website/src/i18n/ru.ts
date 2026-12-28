@@ -324,7 +324,7 @@ export const ru = {
     },
     tableHeaders: {
       variable: "Переменная",
-      default: "Дефолт",
+      default: "По умолчанию в Helm-чарте",
       example: "Пример",
       purpose: "Смысл",
     },
@@ -474,7 +474,7 @@ export const ru = {
         },
         TELEGRAM_THREAD_CHAT_ID: {
           description:
-            "ID группы обсуждения. Ответы уходят к посту канала и появляются в связанной группе, если Telegram настроен именно так.",
+            "В чарте поле пустое. Тогда воркер использует TELEGRAM_CHANNEL_ID. Ответы к посту канала появляются в связанной группе обсуждения.",
         },
         TELEGRAM_PARSE_MODE: { description: "Режим разметки для sendMessage." },
         ANALYSIS_CALLBACK_URL: {
@@ -512,7 +512,7 @@ export const ru = {
           note: "В Helm values стоит incidentgpt-redis:6379.",
         },
         PROMETHEUS_URL: {
-          description: "Источник метрик для дашборда и прогнозов по нодам.",
+          description: "Источник метрик для дашборда и прогнозов по нодам. Если адрес не задан, backend использует http://kps-kube-prometheus-stack-prometheus.monitoring:9090.",
         },
         LOGS_STORE_URL: {
           description:
@@ -548,8 +548,10 @@ export const ru = {
   generator: {
     title: "Генератор Helm values",
     description:
-      "Укажите образы из одного коммита. Шаблон включает вход через форму по HTTPS. Создайте секреты отдельно. Значения auth-shared-secret должны совпадать.",
+      "В релизе 0.2.0 интерфейс использует Basic и обращается к DNS по адресу 10.96.0.10. Для другого адреса DNS или входа через форму соберите образы из исходников. Укажите свои адреса интерфейса и Prometheus, а также ID чатов Telegram.",
     secretKeys: "Какие ключи нужны в Secret",
+    createSecrets: "Создать Secret",
+    authMode: "Вход в интерфейс",
     routing:
       "Добавьте тестовый маршрут в действующие списки. Сохраните корневой получатель и остальные маршруты.",
     umbrella: "values-incidentgpt.yaml",

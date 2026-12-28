@@ -1,6 +1,9 @@
 import { Fragment, isValidElement } from "react";
 import Markdown, { type Components } from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { gfmTableFromMarkdown } from "mdast-util-gfm-table";
+import { gfmTable } from "micromark-extension-gfm-table";
+import type { Processor } from "unified";
+import type {} from "remark-parse";
 import { CodeBlock } from "../components/CodeBlock";
 import { MotionDiagram } from "../components/MotionDiagram";
 import { SanitizerExample } from "../components/SanitizerExample";
@@ -9,6 +12,14 @@ import { guideLink, type Guide } from "../data/guides";
 import type { Language, Translation } from "../i18n/types";
 
 type CodeProps = { children: string; className?: string };
+
+// The guides need tables only. The full GFM autolinker uses RegExp
+// lookbehind, which throws when a guide opens in Safari before 16.4.
+function remarkTables(this: Processor) {
+  const data = this.data();
+  (data.micromarkExtensions ??= []).push(gfmTable());
+  (data.fromMarkdownExtensions ??= []).push(gfmTableFromMarkdown());
+}
 
 export function GuidePage({
   guide,
@@ -72,22 +83,18 @@ export function GuidePage({
       {guide.sections.map(({ id, label, body }) => (
         <section id={id} key={id}>
           <h2>
-            {label.split(/(?<=[a-z])(?=[A-Z])/).map((part, index) =>
-              index === 0 ? (
-                part
-              ) : (
-                <Fragment key={index}>
-                  <wbr />
-                  {part}
-                </Fragment>
-              ),
-            )}
+            {label.split(/(?=[A-Z])/).map((part, index, parts) => (
+              <Fragment key={index}>
+                {index > 0 && /[a-z]$/.test(parts[index - 1]) && <wbr />}
+                {part}
+              </Fragment>
+            ))}
           </h2>
           {id === "playground" ? (
             <SanitizerPlayground t={t} />
           ) : (
             <Markdown
-              remarkPlugins={[remarkGfm]}
+              remarkPlugins={[remarkTables]}
               components={id === "sanitizer-example" ? exampleComponents : components}
             >
               {body}

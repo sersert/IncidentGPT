@@ -4,15 +4,15 @@
 
 ## Как применить рецепт <!-- apply -->
 
-Сначала [установите тестовый релиз](installation.md). Сохраните исходные `values-local.yaml` и `values-secret.yaml`. Выберите **один** пример YAML ниже, запишите его в `recipe.yaml` и выполните подготовительные шаги. Команды запускайте из корня репозитория. До обновления проверьте контекст кластера.
+Сначала [установите тестовый релиз](installation.md). Сохраните исходный файл `values-local.yaml` для стенда с браузерными сессиями. Выберите **один** пример YAML ниже, запишите его в `recipe.yaml` и выполните подготовительные шаги. Команды запускайте из корня репозитория. До обновления проверьте контекст кластера.
 
 ```bash
 kubectl config current-context
 helm -n incidentgpt history incidentgpt
 helm lint deploy/incidentgpt \
-  -f values-local.yaml -f values-secret.yaml -f recipe.yaml
+  -f values-local.yaml -f recipe.yaml
 helm upgrade incidentgpt deploy/incidentgpt -n incidentgpt \
-  -f values-local.yaml -f values-secret.yaml -f recipe.yaml \
+  -f values-local.yaml -f recipe.yaml \
   --wait --timeout 5m
 ```
 
