@@ -34,6 +34,7 @@ func newMetricsRegistry() *metricsRegistry {
 		"incidentgpt_raw_sent_total",
 		"incidentgpt_groups_sent_total",
 		"incidentgpt_telegram_errors_total",
+		"incidentgpt_callback_sanitization_failures_total",
 		"incidentgpt_openrouter_errors_total",
 		"incidentgpt_redis_fallback_total",
 	} {

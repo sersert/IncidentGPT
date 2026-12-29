@@ -26,6 +26,34 @@ func testEngine(t *testing.T, cfg config.Config) *Engine {
 	return NewEngine(cfg, d, policy.NewEngine(cfg), pseudonymizer.New(cfg.HashKey))
 }
 
+func TestIPMaskingByDestination(t *testing.T) {
+	const original = "192.0.2.42 2001:db8::42"
+	const partial = "192.0.x.x 2001:db8:x:x"
+	const full = "[REDACTED_IP] [REDACTED_IP]"
+	for _, tc := range []struct{ mode, internal, external string }{
+		{"none", original, partial},
+		{"partial", partial, partial},
+		{"full", full, full},
+	} {
+		engine := testEngine(t, config.Config{IPMode: tc.mode})
+		for _, dest := range []string{"ai-worker", "llm", "telegram", "webhook", "logs", "debug"} {
+			want := tc.external
+			if dest == "ai-worker" {
+				want = tc.internal
+			}
+			got, _, err := engine.SanitizeText(dest, original)
+			if err != nil || got != want {
+				t.Errorf("%s/%s text: got %q, want %q, err=%v", tc.mode, dest, got, want, err)
+			}
+			input, _ := json.Marshal(map[string]string{"address": original})
+			out, _, err := engine.SanitizePayload(dest, input)
+			if err != nil || out.(map[string]any)["address"] != want {
+				t.Errorf("%s/%s JSON: got %v, want %q, err=%v", tc.mode, dest, out, want, err)
+			}
+		}
+	}
+}
+
 func TestEvidenceHashesAreNotPhonesButCredentialsRemainMasked(t *testing.T) {
 	engine := testEngine(t, config.Config{})
 	// Real failing ID from the isolated diagnostics deployment: the decimal run

@@ -34,7 +34,7 @@ func TestStructuredProviderEvidenceBoundary(t *testing.T) {
 	sanitizer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var req sanitizerPayloadRequest
 		_ = json.NewDecoder(r.Body).Decode(&req)
-		_ = json.NewEncoder(w).Encode(map[string]any{"status": "sanitized", "payload": json.RawMessage(req.Payload)})
+		_ = json.NewEncoder(w).Encode(map[string]any{"request_id": req.RequestID, "status": "sanitized", "payload": json.RawMessage(req.Payload)})
 	}))
 	defer sanitizer.Close()
 	appCfg = Config{ORAPIKey: "fake", ORBaseURL: provider.URL, ORModel: "fake", ORMaxTokens: 500}

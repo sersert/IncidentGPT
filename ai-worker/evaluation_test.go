@@ -62,7 +62,7 @@ func TestEvaluationFrozenBoundaryAndAllowlistedProfiles(t *testing.T) {
 		if usage, ok := value["usage"].(map[string]any); ok {
 			usage["total_tokens"] = "[REDACTED_TOKEN]"
 		}
-		_ = json.NewEncoder(w).Encode(map[string]any{"status": "sanitized", "payload": value})
+		_ = json.NewEncoder(w).Encode(map[string]any{"request_id": body.RequestID, "status": "sanitized", "payload": value})
 	}))
 	defer sanitizer.Close()
 	appCfg = Config{ORAPIKey: "fixture", ORBaseURL: provider.URL + "/completion", ORModel: "production/model", ORMaxTokens: 2000, TGBotToken: "fixture", TGChannelID: "fixture", TGAPIBaseURL: provider.URL}

@@ -21,10 +21,10 @@ func knowledgeSanitizer(t *testing.T) *httptest.Server {
 		if r.URL.Path == "/v1/sanitize/text" {
 			var text string
 			_ = json.Unmarshal(req["text"], &text)
-			_ = json.NewEncoder(w).Encode(map[string]any{"status": "sanitized", "text": strings.ReplaceAll(text, "SensitiveToken", "redacted")})
+			_ = json.NewEncoder(w).Encode(map[string]any{"request_id": req["request_id"], "status": "sanitized", "text": strings.ReplaceAll(text, "SensitiveToken", "redacted")})
 		} else {
 			raw := strings.ReplaceAll(string(req["payload"]), "SensitiveToken", "redacted")
-			_ = json.NewEncoder(w).Encode(map[string]any{"status": "sanitized", "payload": json.RawMessage(raw)})
+			_ = json.NewEncoder(w).Encode(map[string]any{"request_id": req["request_id"], "status": "sanitized", "payload": json.RawMessage(raw)})
 		}
 	}))
 	t.Cleanup(server.Close)

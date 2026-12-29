@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -22,7 +21,7 @@ import (
 
 var analysisCallbackURL = os.Getenv("ANALYSIS_CALLBACK_URL")
 
-var analysisHTTP = &http.Client{Timeout: 10 * time.Second}
+var analysisHTTP = &http.Client{Timeout: 10 * time.Second, CheckRedirect: rejectRedirect}
 
 type analysisPayload struct {
 	GroupKey       string           `json:"group_key"`
@@ -40,14 +39,23 @@ type discardedAlert struct {
 
 // postAnalysis отправляет разбор в бэкенд. Ошибки только логируем: Telegram уже
 // получил результат, и ронять из-за недоступного получателя нечего.
-func postAnalysis(groupKey, aiText string) {
+func postAnalysis(groupKey, modelOutput string) {
 	if analysisCallbackURL == "" {
 		return
 	}
 
-	// В интерфейс отдаём разбор целиком — тот же текст, что уходит в Telegram,
-	// со всеми разделами. Разбирать его на поля бессмысленно: модель пишет
-	// свободным markdown, и любой парсер теряет часть содержимого.
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	// The backend is a separate destination. Derive every text field from
+	// the webhook copy, including excerpts that could cut through a secret.
+	safe, err := sanitizerClient.SanitizeText(ctx, "ai-worker", "webhook", modelOutput)
+	if err != nil {
+		appMetrics.inc("incidentgpt_callback_sanitization_failures_total")
+		log.Print("WARN: analysis callback skipped, output sanitization failed")
+		return
+	}
+	aiText := safe.String()
 	payload := analysisPayload{
 		GroupKey:       groupKey,
 		Raw:            aiText,
@@ -68,24 +76,23 @@ func postAnalysis(groupKey, aiText string) {
 		return
 	}
 
-	url := fmt.Sprintf("%s?group_key=%s", analysisCallbackURL, groupKey)
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-
-	req, err := http.NewRequestWithContext(ctx, "POST", url, bytes.NewReader(body))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, analysisCallbackURL, bytes.NewReader(body))
 	if err != nil {
-		log.Printf("ERROR: build analysis callback: %v", err)
+		log.Print("ERROR: invalid analysis callback endpoint")
 		return
 	}
+	query := req.URL.Query()
+	query.Set("group_key", groupKey)
+	req.URL.RawQuery = query.Encode()
 	req.Header.Set("Content-Type", "application/json")
 
 	resp, err := analysisHTTP.Do(req)
 	if err != nil {
-		log.Printf("WARN: analysis callback failed: %v", err)
+		log.Print("WARN: analysis callback request failed")
 		return
 	}
 	defer resp.Body.Close()
-	log.Printf("INFO: analysis callback sent key=%s status=%d", groupKey, resp.StatusCode)
+	log.Printf("INFO: analysis callback status=%d", resp.StatusCode)
 }
 
 // extractSection достаёт текст раздела по любому из заголовков.

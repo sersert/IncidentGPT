@@ -70,7 +70,7 @@ export const en = {
     output: "Result",
     count: "Replacements",
     defaults: "Compare all destinations at the default settings",
-    note: "The webhook, logs and debug policies always use partial IP masking.",
+    note: "Only the ai-worker policy allows unmasked IP addresses. This destination uses partial masking even when you select none.",
   },
   motion: {
     grouping: "Three alerts in one 40-second window",

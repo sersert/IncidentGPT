@@ -31,6 +31,8 @@ This diagram follows one draft reply. The initial notification has its own Teleg
 
 The [worker](../../ai-worker/sanitizer_flow.go) checks alert data before building a prompt. [Structured analysis](../../ai-worker/structured.go) also checks the model output with `webhook`. The [backend](../../backend/reports.go) uses that policy for reports, and [knowledge-mcp](../../knowledge-mcp/main.go) uses it for search queries and results. Avoid putting sensitive values into logs, field names or identifiers. Sanitization does not validate model instructions.
 
+The worker checks the full Telegram reply before splitting it. For the [group callback](../../ai-worker/analysis_callback.go), the worker checks the model text with `webhook` before extracting a summary or discarded alerts. A failed callback check increments `incidentgpt_callback_sanitization_failures_total` and leaves the previously sent Telegram message in place.
+
 ## Signed requests
 
 Send `Content-Type: application/json` to the internal service on port 8080. Use [the Python example](examples/check-sanitizer.py) with a local instance or see the [Go client](../../ai-worker/sanitizer_client.go).
@@ -72,8 +74,7 @@ The destination overrides the defaults in [config.go](../../sanitizer/internal/c
 | Policy | Email and phone | IP mode |
 | --- | --- | --- |
 | `ai-worker` | Configured flags, initially off | Configured value, initially `none` |
-| `llm`, `telegram` | Always on | `none` becomes `partial`. `full` is preserved. |
-| `logs`, `webhook`, `debug` | Always on | Always `partial`, even if configured as `full` |
+| `llm`, `telegram`, `logs`, `webhook`, `debug` | Always on | `none` becomes `partial`. `full` is preserved. |
 
 1. **Keys.** Case-insensitive substrings such as `password`, `token`, `auth`, `api_key`, `secret`, `session` and `cookie` replace the entire value. Tokens use `[REDACTED_TOKEN]` and sessions use `[REDACTED_SESSION]`. `SANITIZER_REDACT_USERNAMES=true` adds `user` and keys containing `username` or `user_name`.
 2. **Kubernetes Secrets.** When `kind` is `Secret`, the service replaces `data`, `stringData` and `binaryData` as whole fields without decoding them. Other fields follow the normal rules.
@@ -116,7 +117,7 @@ Set `SANITIZER_URL` on callers. A namespace other than `incidentgpt` may need a 
 | 422 | Check `error.code`. Unknown destinations return `POLICY_REJECTED` on sanitize calls. Inspection can return `SANITIZATION_FAILED` for a policy or depth error. |
 | 503 on `/readyz` | Validation failed. Check startup logs for invalid patterns, missing keys or an invalid IP mode. |
 
-The [bundled client](../../ai-worker/sanitizer_client.go) reads at most 64 KiB per response, including the summary. A large response may fail to decode even after HTTP 200. Reduce the number of alerts or log lines. Raising the server input limit does not increase the client read limit.
+The [AI worker](../../ai-worker/sanitizer_client.go) requires HTTP 200, `status: sanitized` and the original body’s `request_id`. It rejects redirects, incomplete responses, null payloads and blank text. The limit for the entire response, including the summary, is 64 KiB for `/v1/sanitize` and 1 MiB for `/v1/sanitize/text`. The larger text allowance covers a full model reply with JSON escaping.
 
 The client makes up to three attempts for timeouts, connection resets and HTTP 502, 503 or 504. After five consecutive failed calls, that client instance stops issuing requests for 15 seconds. Some paths create a new client per call. The breaker state is local to the instance.
 

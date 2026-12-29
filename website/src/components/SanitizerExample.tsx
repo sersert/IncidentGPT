@@ -20,8 +20,8 @@ export function SanitizerExample({
   const [destination, setDestination] = useState("llm");
   const [mode, setMode] = useState<(typeof modes)[number]>("none");
   const internal = destination === "ai-worker";
-  const partialOnly = ["webhook", "logs", "debug"].includes(destination);
-  const ip = partialOnly || (!internal && mode === "none") ? "partial" : mode;
+  const requiresMask = !internal && mode === "none";
+  const ip = requiresMask ? "partial" : mode;
   const result = {
     password: "[REDACTED_SECRET]",
     owner: internal ? sample.owner : "o*****@example.org",
@@ -75,7 +75,7 @@ export function SanitizerExample({
           </div>
         ))}
       </div>
-      {partialOnly && <p role="status">{labels.note}</p>}
+      {requiresMask && <p role="status">{labels.note}</p>}
       <details>
         <summary>{labels.defaults}</summary>
         {children}
