@@ -61,15 +61,7 @@ var (
 	appCfg          Config
 	sanitizerClient *SanitizerClient
 	httpClient      = &http.Client{
-		CheckRedirect: func(req *http.Request, via []*http.Request) error {
-			if controlRequired() && len(via) > 0 && via[0].Method == "POST" && isProviderURL(via[0].URL) {
-				return http.ErrUseLastResponse
-			}
-			if len(via) >= 10 {
-				return fmt.Errorf("stopped after 10 redirects")
-			}
-			return nil
-		},
+		CheckRedirect: rejectRedirect,
 		Transport: controlledProviderTransport{base: &http.Transport{
 			TLSNextProto:      make(map[string]func(string, *tls.Conn) http.RoundTripper),
 			DisableKeepAlives: true,
@@ -80,6 +72,9 @@ var (
 	// activeTasks отслеживает незавершённые фоновые задачи для graceful shutdown.
 	activeTasks sync.WaitGroup
 )
+
+// Never replay incident data or credentials at a redirect target.
+func rejectRedirect(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 
 func envOr(key, def string) string {
 	if v := strings.TrimSpace(os.Getenv(key)); v != "" {
@@ -103,7 +98,7 @@ func envIntOr(key string, def int) int {
 	}
 	n, err := strconv.Atoi(raw)
 	if err != nil {
-		log.Printf("WARN: invalid int in %s=%q, using default %d", key, raw, def)
+		log.Printf("WARN: invalid int in %s, using default %d", key, def)
 		return def
 	}
 	return n
@@ -172,8 +167,6 @@ func main() {
 	}
 
 	log.Printf("ai-worker starting on %s", appCfg.ListenAddr)
-	log.Printf("Telegram channel_id=%s, thread_chat_id=%s, parse_mode=%s",
-		appCfg.TGChannelID, appCfg.TGThreadChatID, appCfg.TGParseMode)
 	log.Printf("OpenRouter model=%s, timeout=%s, max_tokens=%d",
 		appCfg.ORModel, appCfg.ORTimeout, appCfg.ORMaxTokens)
 
@@ -231,19 +224,18 @@ func incidentHandler(w http.ResponseWriter, r *http.Request) {
 
 	var alert EnrichedAlert
 	if err := json.Unmarshal(body, &alert); err != nil {
-		log.Printf("ERROR: cannot unmarshal alert: %v", err)
+		log.Print("ERROR: cannot unmarshal alert")
 		http.Error(w, "bad json", http.StatusBadRequest)
 		return
 	}
 
 	if os.Getenv("DEBUG_ENRICHED") == "1" {
-		pretty, _ := json.MarshalIndent(alert, "", "  ")
-		log.Printf("DEBUG: enriched alert from enricher:\n%s", string(pretty))
+		log.Printf("DEBUG: enriched alert bytes=%d labels=%d annotations=%d logs=%d",
+			len(body), len(alert.Labels), len(alert.Annotations), len(alert.RecentLogs))
 	}
 
 	appMetrics.inc("incidentgpt_alerts_received_total")
-	log.Printf("INFO: got incident alert=%s severity=%s status=%s",
-		alert.Labels["alertname"], alert.Labels["severity"], alert.Status)
+	log.Print("INFO: received incident alert")
 
 	processSingleAlert(w, r.Context(), alert)
 }
@@ -277,7 +269,7 @@ func processSingleAlert(w http.ResponseWriter, ctx context.Context, alert Enrich
 	// 4) Resolved-алерты не анализируем — проблема уже закрыта, LLM не нужен.
 	//    Постим только [RESOLVED]-уведомление (уже отправлено выше) и выходим.
 	if strings.EqualFold(alert.Status, "resolved") {
-		log.Printf("INFO: alert=%s status=resolved, skip AI analysis", alert.Labels["alertname"])
+		log.Print("INFO: alert resolved, skip AI analysis")
 		return
 	}
 
@@ -390,7 +382,7 @@ func incidentRawHandler(w http.ResponseWriter, r *http.Request) {
 
 	var alert EnrichedAlert
 	if err := json.Unmarshal(body, &alert); err != nil {
-		log.Printf("ERROR: cannot unmarshal raw alert: %v", err)
+		log.Print("ERROR: cannot unmarshal raw alert")
 		http.Error(w, "bad json", http.StatusBadRequest)
 		return
 	}
@@ -404,8 +396,7 @@ func incidentRawHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	appMetrics.inc("incidentgpt_raw_sent_total")
 	rememberRawMsg(alert.Fingerprint, msgID)
-	log.Printf("INFO: raw alert posted alert=%s status=%s message_id=%d",
-		alert.Labels["alertname"], alert.Status, msgID)
+	log.Printf("INFO: raw alert posted message_id=%d", msgID)
 	writeJSON(w, http.StatusOK, IncidentResponse{Status: "accepted", MessageID: msgID})
 }
 
@@ -432,7 +423,7 @@ func incidentGroupHandler(w http.ResponseWriter, r *http.Request) {
 
 	var req GroupRequest
 	if err := json.Unmarshal(body, &req); err != nil {
-		log.Printf("ERROR: cannot unmarshal group: %v", err)
+		log.Print("ERROR: cannot unmarshal group")
 		http.Error(w, "bad json", http.StatusBadRequest)
 		return
 	}
@@ -443,8 +434,7 @@ func incidentGroupHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	appMetrics.add("incidentgpt_alerts_received_total", float64(len(req.Alerts)))
-	log.Printf("INFO: got incident group key=%s window=%s alerts=%d",
-		req.GroupKey, req.Window, len(req.Alerts))
+	log.Printf("INFO: received incident group alerts=%d", len(req.Alerts))
 
 	// Для группы (>1) постим СВЯЗКУ — сводное сообщение "N связанных алертов",
 	// оно визуально связывает сырые алерты, уже показанные по одному через /incident-raw.
@@ -479,7 +469,7 @@ func incidentGroupHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if allResolved {
-		log.Printf("INFO: group key=%s all resolved, skip AI analysis", req.GroupKey)
+		log.Print("INFO: group resolved, skip AI analysis")
 		return
 	}
 
@@ -531,20 +521,11 @@ func incidentGroupHandler(w http.ResponseWriter, r *http.Request) {
 		// header непустой только для одиночного алерта; для группы контекст даёт сводка-связка.
 		msgText := header + aiText
 
-		if parentMsgID != 0 {
-			// реплай: одиночный — на сырой алерт, группа — на сводку-связку (чанками)
-			if err := sendTelegramChunked(sendCtx, msgText, parentMsgID); err != nil {
-				log.Printf("ERROR: send analysis reply failed: %v", err)
-				return
-			}
-		} else {
-			// нет родителя (одиночный без сохранённого raw) — отдельным сообщением
-			if _, err := sendTelegramMessage(sendCtx, appCfg.TGChannelID, msgText, 0); err != nil {
-				log.Printf("ERROR: send single analysis failed: %v", err)
-				return
-			}
+		if err := sendTelegramChunked(sendCtx, msgText, parentMsgID); err != nil {
+			log.Printf("ERROR: send analysis failed: %v", err)
+			return
 		}
-		log.Printf("INFO: group analysis posted key=%s alerts=%d reply_to=%d", safeReq.GroupKey, len(safeReq.Alerts), parentMsgID)
+		log.Printf("INFO: group analysis posted alerts=%d reply_to=%d", len(safeReq.Alerts), parentMsgID)
 
 		// Отдаём разбор дальше — веб-интерфейсу. Telegram уже получил результат,
 		// поэтому ошибки обратного канала только логируем.
@@ -562,21 +543,32 @@ func writeJSON(w http.ResponseWriter, status int, v interface{}) {
 // ====== TELEGRAM ======
 //
 
-func sendTelegramMessage(ctx context.Context, chatID, text string, replyTo int64) (int64, error) {
+func prepareTelegramText(ctx context.Context, chatID, text string) (SanitizedText, error) {
 	if appCfg.TGBotToken == "" || chatID == "" {
 		appMetrics.inc("incidentgpt_telegram_errors_total")
-		return 0, fmt.Errorf("telegram config is not set")
+		return SanitizedText{}, fmt.Errorf("telegram config is not set")
 	}
 	safeText, err := sanitizerClient.SanitizeText(ctx, "ai-worker", "telegram", text)
 	if err != nil {
 		appMetrics.inc("incidentgpt_telegram_errors_total")
-		return 0, fmt.Errorf("sanitize telegram text: %w", err)
+		return SanitizedText{}, fmt.Errorf("telegram sanitization failed")
 	}
-	text = escapeMarkdown(safeText.String())
+	return safeText, nil
+}
 
+func sendTelegramMessage(ctx context.Context, chatID, text string, replyTo int64) (int64, error) {
+	safe, err := prepareTelegramText(ctx, chatID, text)
+	if err != nil {
+		return 0, err
+	}
+	return postTelegram(ctx, chatID, safe, replyTo)
+}
+
+// Only accept text checked for Telegram. Escape each part after splitting.
+func postTelegram(ctx context.Context, chatID string, text SanitizedText, replyTo int64) (int64, error) {
 	payload := map[string]interface{}{
 		"chat_id":    chatID,
-		"text":       text,
+		"text":       escapeMarkdown(text.String()),
 		"parse_mode": appCfg.TGParseMode,
 	}
 	if replyTo != 0 {
@@ -595,21 +587,21 @@ func sendTelegramMessage(ctx context.Context, chatID, text string, replyTo int64
 	)
 	if err != nil {
 		appMetrics.inc("incidentgpt_telegram_errors_total")
-		return 0, err
+		return 0, fmt.Errorf("invalid telegram endpoint")
 	}
 	req.Header.Set("Content-Type", "application/json")
 
 	resp, err := httpClient.Do(req)
 	if err != nil {
 		appMetrics.inc("incidentgpt_telegram_errors_total")
-		return 0, err
+		// A net/http error can include the bot token in the request URL.
+		return 0, fmt.Errorf("telegram request failed")
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode >= 300 {
-		b, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<10))
 		appMetrics.inc("incidentgpt_telegram_errors_total")
-		return 0, fmt.Errorf("telegram HTTP %d: %s", resp.StatusCode, string(b))
+		return 0, fmt.Errorf("telegram HTTP %d", resp.StatusCode)
 	}
 
 	var tgResp struct {
@@ -618,22 +610,15 @@ func sendTelegramMessage(ctx context.Context, chatID, text string, replyTo int64
 			MessageID int64 `json:"message_id"`
 		} `json:"result"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&tgResp); err != nil {
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 128<<10)).Decode(&tgResp); err != nil {
 		appMetrics.inc("incidentgpt_telegram_errors_total")
-		return 0, err
+		return 0, fmt.Errorf("invalid telegram response")
 	}
 	if !tgResp.OK {
 		appMetrics.inc("incidentgpt_telegram_errors_total")
 		return 0, fmt.Errorf("telegram response not ok")
 	}
 	return tgResp.Result.MessageID, nil
-}
-
-func sendTelegramReply(ctx context.Context, text string, replyTo int64) error {
-	// Отвечаем в канал (TGChannelID). Комментарий автоматически появится
-	// и в привязанной группе обсуждения (TGThreadChatID), если она настроена.
-	_, err := sendTelegramMessage(ctx, appCfg.TGChannelID, text, replyTo)
-	return err
 }
 
 // Простой escape для Markdown (не MarkdownV2).
@@ -823,12 +808,15 @@ func buildGroupPrompt(req GroupRequest) string {
 func sendTelegramChunked(ctx context.Context, text string, parentMsgID int64) error {
 	const maxLen = 4000 // запас под parse_mode overhead
 
-	if len(text) <= maxLen {
-		return sendTelegramReply(ctx, text, parentMsgID)
+	// A credential may span two messages. Check the complete response before
+	// sending any part, including when the first message has no parent.
+	safe, err := prepareTelegramText(ctx, appCfg.TGChannelID, text)
+	if err != nil {
+		return err
 	}
 
 	// Используем руны для безопасного деления по границам символов.
-	runes := []rune(text)
+	runes := []rune(safe.String())
 	prevMsgID := parentMsgID
 
 	for i := 0; i < len(runes); i += maxLen {
@@ -836,8 +824,8 @@ func sendTelegramChunked(ctx context.Context, text string, parentMsgID int64) er
 		if end > len(runes) {
 			end = len(runes)
 		}
-		chunk := string(runes[i:end])
-		msgID, err := sendTelegramMessage(ctx, appCfg.TGChannelID, chunk, prevMsgID)
+		chunk := SanitizedText{value: string(runes[i:end])}
+		msgID, err := postTelegram(ctx, appCfg.TGChannelID, chunk, prevMsgID)
 		if err != nil {
 			return fmt.Errorf("chunk %d/%d (parent=%d): %w", i/maxLen+1, (len(runes)+maxLen-1)/maxLen, prevMsgID, err)
 		}

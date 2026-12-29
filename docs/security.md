@@ -56,11 +56,17 @@ Restrict egress and ingress:
 
 ## Logging Policy
 
-Avoid enabling debug payload logging in production:
+The AI worker records counts and sizes for `DEBUG_ENRICHED=1`, `DEBUG_PROMPT=1`
+and `DEBUG_TELEGRAM_PAYLOAD=1`. Keep labels, annotations, upstream response
+bodies and bot URLs out of logs and HTTP errors. The `logs` sanitizer policy
+only applies to data explicitly sent to the sanitizer.
 
-- `DEBUG_PROMPT=1` logs LLM prompts.
-- `DEBUG_OR_PAYLOAD=1` logs OpenRouter request payloads.
-- `DEBUG_ENRICHED=1` logs enriched alert payloads.
+The worker checks the entire Telegram reply before splitting it. It checks
+the model response separately for the [analysis callback](../ai-worker/analysis_callback.go)
+using the `webhook` policy. If this check fails, the worker skips the callback
+and increments `incidentgpt_callback_sanitization_failures_total`. Telegram may
+already have received its copy. Configure final endpoint URLs for the worker.
+It rejects redirects for the sanitizer, model, Telegram and callback.
 
 Never print token values with `echo`.
 

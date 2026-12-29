@@ -24,8 +24,11 @@ for (const lang of ["en", "ru"]) {
     await expect(result).toContainText("[REDACTED_IP]");
     for (const policy of ["webhook", "logs", "debug"]) {
       await destination.selectOption(policy);
+      await expect(result).toContainText("[REDACTED_IP]");
+      await demo.getByRole("button", { name: "none", exact: true }).click();
       await expect(result).toContainText("192.0.x.x");
       await expect(result).toContainText("[REDACTED_SECRET]");
+      await demo.getByRole("button", { name: "full", exact: true }).click();
     }
     await demo.locator("summary").click();
     await expect(demo.getByRole("table")).toBeVisible();

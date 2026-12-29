@@ -30,7 +30,8 @@ Compare the `annotations` from one test alert with the same fields in the model 
 1. **Enricher** collects metrics, events and optional [log excerpts](logs.md). In the default grouping mode, Redis holds enriched alerts **before** the group is sanitized. Protect that storage separately.
 2. **Before delivery**, the enricher sends the single alert or group to `POST /v1/sanitize` with `destination: ai-worker`. This also applies to groups sent to the backend. The destination names a policy, even when the receiving service has a different name.
 3. **Before inference**, the worker requests `llm` for the alert or group. It builds the prompt from the returned JSON. If the check fails, it skips that model call.
-4. **Before Telegram**, the worker passes notification or reply text to `POST /v1/sanitize/text` with `telegram`. It escapes the returned text for Markdown and sends it. A failed text check stops that message.
+4. **Before Telegram**, the worker checks the entire notification or reply with `telegram` at `POST /v1/sanitize/text`. Only then does it split a long reply and escape Markdown. If the check fails, it sends no part of the reply.
+5. **Before the web UI callback**, the worker checks the model’s answer separately with `webhook`. It builds the summary and the list of discarded alerts from that copy. If this check fails, the worker skips the callback and increments `incidentgpt_callback_sanitization_failures_total`.
 
 The backend uses `webhook` for data such as reports and runbooks. The optional knowledge service applies it to search queries and results. A policy named `logs` does not filter application logs automatically. Only data passed to the service is processed.
 
@@ -106,7 +107,7 @@ incidentgpt-sanitizer:
       [{"name":"customer","pattern":"customer-[0-9]{8}","replacement":"[CUSTOMER]"}]
 ```
 
-**Check the destination.** With `full`, the model and Telegram receive `[REDACTED_IP]`. The policies for `webhook`, `logs` and `debug` force `partial` even with this override. If the remaining address prefix is sensitive, remove it before calling the sanitizer.
+With `full`, all six policies replace recognized IP addresses with `[REDACTED_IP]`. With `none`, only `ai-worker` preserves the original address. These rules describe the source build. Check the running image before relying on full masking.
 
 Validate the chart before applying it in the isolated test namespace. The second command updates the test release.
 
@@ -159,6 +160,6 @@ curl -fsS http://127.0.0.1:18081/metrics | grep incidentgpt_sanitizer_
 | 401 | Compare Secret references and clock settings. Check the signed path, exact bytes and header ID. |
 | 413 | Check the entire request size and nesting. Reduce the log sample before raising limits. |
 | 415 or 422 | Check `content_type` in the envelope, the destination and the shape of `payload`. |
-| Service returns 200 but the caller cannot decode the response | The bundled clients read up to 64 KiB. Reduce the response size. |
+| The worker rejects an HTTP 200 response | Check the echoed `request_id`, the `sanitized` status and the response size. The worker accepts up to 64 KiB for JSON payload responses and 1 MiB for text responses, including metadata. |
 
 Look for `AUDIT:` with the body’s `request_id`. Check `decision`, `rules` and `redaction_count` without printing the incident. Metrics appear after traffic. Use the [metrics and retry reference](../../../docs/security/data-sanitizer-en.md) to distinguish a failed check from a delivery error.

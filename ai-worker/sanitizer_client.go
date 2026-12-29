@@ -22,6 +22,12 @@ type SanitizedText struct {
 	value string
 }
 
+const (
+	maxPayloadResponse = 64 << 10
+	// A full 64 KiB model reply can expand during JSON escaping and masking.
+	maxTextResponse = 1 << 20
+)
+
 func (t SanitizedText) String() string {
 	return t.value
 }
@@ -67,7 +73,7 @@ func newSanitizerClient(baseURL, secret string, timeout time.Duration) *Sanitize
 	return &SanitizerClient{
 		baseURL: strings.TrimRight(strings.TrimSpace(baseURL), "/"),
 		secret:  strings.TrimSpace(secret),
-		client:  &http.Client{Timeout: timeout},
+		client:  &http.Client{Timeout: timeout, CheckRedirect: rejectRedirect},
 	}
 }
 
@@ -79,8 +85,9 @@ func (c *SanitizerClient) SanitizePayload(ctx context.Context, source, destinati
 	if err != nil {
 		return nil, fmt.Errorf("marshal payload for sanitizer: %w", err)
 	}
+	id := requestID()
 	reqBody, err := json.Marshal(sanitizerPayloadRequest{
-		RequestID:   requestID(),
+		RequestID:   id,
 		Source:      source,
 		Destination: destination,
 		ContentType: "application/json",
@@ -89,17 +96,17 @@ func (c *SanitizerClient) SanitizePayload(ctx context.Context, source, destinati
 	if err != nil {
 		return nil, err
 	}
-	body, err := c.do(ctx, http.MethodPost, "/v1/sanitize", reqBody)
+	body, err := c.do(ctx, "/v1/sanitize", reqBody, maxPayloadResponse)
 	if err != nil {
 		return nil, err
 	}
 	var resp sanitizerPayloadResponse
-	if err := json.Unmarshal(body, &resp); err != nil {
-		return nil, fmt.Errorf("decode sanitizer response")
+	if json.Unmarshal(body, &resp) != nil || resp.RequestID != id || resp.Status != "sanitized" ||
+		len(resp.Payload) == 0 || bytes.Equal(resp.Payload, []byte("null")) {
+		c.recordFailure()
+		return nil, fmt.Errorf("invalid sanitizer payload response")
 	}
-	if resp.Status != "sanitized" {
-		return nil, fmt.Errorf("sanitizer returned unsafe status")
-	}
+	c.recordSuccess()
 	return resp.Payload, nil
 }
 
@@ -107,8 +114,9 @@ func (c *SanitizerClient) SanitizeText(ctx context.Context, source, destination,
 	if c.baseURL == "" || c.secret == "" {
 		return SanitizedText{}, fmt.Errorf("sanitizer is not configured")
 	}
+	id := requestID()
 	reqBody, err := json.Marshal(sanitizerTextRequest{
-		RequestID:   requestID(),
+		RequestID:   id,
 		Source:      source,
 		Destination: destination,
 		Text:        text,
@@ -116,21 +124,21 @@ func (c *SanitizerClient) SanitizeText(ctx context.Context, source, destination,
 	if err != nil {
 		return SanitizedText{}, err
 	}
-	body, err := c.do(ctx, http.MethodPost, "/v1/sanitize/text", reqBody)
+	body, err := c.do(ctx, "/v1/sanitize/text", reqBody, maxTextResponse)
 	if err != nil {
 		return SanitizedText{}, err
 	}
 	var resp sanitizerTextResponse
-	if err := json.Unmarshal(body, &resp); err != nil {
-		return SanitizedText{}, fmt.Errorf("decode sanitizer text response")
+	if json.Unmarshal(body, &resp) != nil || resp.RequestID != id || resp.Status != "sanitized" ||
+		strings.TrimSpace(resp.Text) == "" {
+		c.recordFailure()
+		return SanitizedText{}, fmt.Errorf("invalid sanitizer text response")
 	}
-	if resp.Status != "sanitized" {
-		return SanitizedText{}, fmt.Errorf("sanitizer returned unsafe text status")
-	}
+	c.recordSuccess()
 	return SanitizedText{value: resp.Text}, nil
 }
 
-func (c *SanitizerClient) do(ctx context.Context, method, path string, body []byte) ([]byte, error) {
+func (c *SanitizerClient) do(ctx context.Context, path string, body []byte, limit int64) ([]byte, error) {
 	if err := c.beforeRequest(); err != nil {
 		return nil, err
 	}
@@ -139,26 +147,30 @@ func (c *SanitizerClient) do(ctx context.Context, method, path string, body []by
 		if attempt > 0 {
 			time.Sleep(backoff(attempt))
 		}
-		req, err := http.NewRequestWithContext(ctx, method, c.baseURL+path, bytes.NewReader(body))
+		req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+path, bytes.NewReader(body))
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("invalid sanitizer endpoint")
 		}
 		signSanitizerRequest(req, []byte(c.secret), body)
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := c.client.Do(req)
 		if err != nil {
-			lastErr = err
+			lastErr = fmt.Errorf("sanitizer request failed")
 			if retryableError(err) {
 				continue
 			}
 			break
 		}
-		respBody, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
-		resp.Body.Close()
-		if resp.StatusCode >= 200 && resp.StatusCode < 300 {
-			c.recordSuccess()
+		if resp.StatusCode == http.StatusOK {
+			respBody, readErr := io.ReadAll(io.LimitReader(resp.Body, limit+1))
+			resp.Body.Close()
+			if readErr != nil || int64(len(respBody)) > limit {
+				lastErr = fmt.Errorf("incomplete or oversized sanitizer response")
+				break
+			}
 			return respBody, nil
 		}
+		resp.Body.Close()
 		lastErr = fmt.Errorf("sanitizer HTTP %d", resp.StatusCode)
 		if resp.StatusCode == http.StatusBadGateway || resp.StatusCode == http.StatusServiceUnavailable || resp.StatusCode == http.StatusGatewayTimeout {
 			continue

@@ -37,28 +37,18 @@ func (e *Engine) ForDestination(destination string) (Policy, error) {
 	switch destination {
 	case "ai-worker":
 		return p, nil
-	case "llm":
-		p.RedactEmails = true
-		p.RedactPhones = true
-		if p.IPMode == "none" {
-			p.IPMode = "partial"
-		}
-		p.RedactResourceNames = e.defaults.RedactResourceNames
-		return p, nil
-	case "telegram":
-		p.RedactEmails = true
-		p.RedactPhones = true
-		if p.IPMode == "none" {
-			p.IPMode = "partial"
-		}
-		return p, nil
 	case "logs", "webhook", "debug":
-		p.RedactEmails = true
-		p.RedactPhones = true
 		p.RedactCertificates = true
-		p.IPMode = "partial"
-		return p, nil
+	case "llm", "telegram":
+		// Use the configured certificate policy.
 	default:
 		return Policy{}, fmt.Errorf("unknown destination")
 	}
+	p.RedactEmails = true
+	p.RedactPhones = true
+	// Partial masking is the minimum. Never weaken a configured full mask.
+	if p.IPMode != "full" {
+		p.IPMode = "partial"
+	}
+	return p, nil
 }

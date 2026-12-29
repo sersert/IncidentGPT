@@ -128,7 +128,7 @@ func TestModelProbeIsExplicitAuthenticatedAndRateLimited(t *testing.T) {
 	sanitizer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var req sanitizerPayloadRequest
 		_ = json.NewDecoder(r.Body).Decode(&req)
-		writeJSON(w, 200, map[string]any{"status": "sanitized", "payload": json.RawMessage(req.Payload)})
+		writeJSON(w, 200, map[string]any{"request_id": req.RequestID, "status": "sanitized", "payload": json.RawMessage(req.Payload)})
 	}))
 	defer sanitizer.Close()
 	sanitizerClient = newSanitizerClient(sanitizer.URL, "hmac", time.Second)
